@@ -11,7 +11,7 @@ class InnerNodesFactory {
      * @return the list of instanciated inner nodes with a :node field containing
      *   the corresponding Web Audio API node(s).
      */
-    public async create(list: InnerNode[], generators: Generator[]): Promise<Record<string, AudioNode>> {
+    public async create(list: readonly Pick<InnerNode, "name" | "generator">[], generators: readonly Generator[]): Promise<Record<string, AudioNode>> {
         const ctx: AudioContext = useAudio().context;
         const results: Record<string, AudioNode> = {}
 

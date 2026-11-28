@@ -1,10 +1,14 @@
 <template>
-  <v-layout class="d-flex flex-column justify-center align-center" v-if="loading">
+  <v-layout class="d-flex flex-column justify-center align-center" v-if="status === 'failed'">
+    <div class="mb-8">{{ useI18n().t('synthesizers.loader.failed') }}</div>
+    <v-btn to="/synthesizers">{{ useI18n().t('common.back') }}</v-btn>
+  </v-layout>
+  <v-layout class="d-flex flex-column justify-center align-center" v-else-if="status === 'loading'">
     <v-progress-circular indeterminate size="80" class="mb-8" />
     <div>
-      <div class="d-flex" v-for="(loader, name) in loads">
+      <div class="d-flex" v-for="(state, name) in loading">
         <div class="flex-0-1 pr-8">{{ useI18n().t(`synthesizers.loader.${name}`) }}</div>
-        <div class="flex-1-0 text-right text-green" v-if="!loader">OK</div>
+        <div class="flex-1-0 text-right text-green" v-if="state === 'loaded'">OK</div>
       </div>
     </div>
   </v-layout>
@@ -44,13 +48,11 @@
 </template>
 
 <script setup lang="ts">
-import { repositories } from '~/lib/repositories';
 import { RACK_HEIGHT, SLOT_SIZE } from "../../features/synthesizers/core/shared/Constants"
-import type { AudioModule, Generator, ModulePayload, Synthesizer } from '~/types/Index';
+import type { AudioModule, ModulePayload, Synthesizer } from '~/types/Index';
 import { appendModule } from '~/utils/functions/modules';
 import { deleteModule } from '~/utils/functions/modules';
 import { translate } from "~/utils/functions/svg"
-import { createModule as instanciateModule } from '~/utils/factories/modules';
 import { useI18n } from 'vue-i18n';
 import { panSynthesizer, resetSynthesizer, zoomSynthesizer } from '~/features/synthesizers/shell/legacy/viewport.adapter';
 import { acceptsModuleAt, moveModuleAdapter, syncModule } from '~/features/synthesizers/shell/legacy/module.adapter';
@@ -63,13 +65,18 @@ import type { CableDrag } from '~/features/cables/core/data/CableDrag.type';
 import { IDLE_DRAG } from '~/features/cables/core/shared/Constants';
 import { createCables } from '~/features/cables/shell/legacy/cables.adapter';
 import { toObjectId } from '~/features/shared/data/ObjectId.type';
+import { listLinks } from '~/features/cables/shell/api/listLinks.http';
+import { loadSynthesizerAdapter } from '~/features/synthesizers/shell/legacy/synthesizerLoad.instance';
+import type { LoadTarget } from '~/features/synthesizers/shell/legacy/synthesizerLoad.adapter';
+import { INITIAL_LOADING } from '~/features/synthesizers/shared/Loading';
+import type { ListStatus } from "~/features/synthesizers/core/data/ListStatus.type";
+import type { LoadingState } from "~/features/synthesizers/core/data/Loading.type";
+import type { ApiGenerator } from "~/features/synthesizers/shell/dto/ApiGenerator.dto";
 
 async function onDeleted(module: AudioModule) {
   await cablesAdapter.unplugModule(module)
   await deleteModule(module)
 }
-
-type PromisedRef<T> = Promise<Ref<T>>;
 
 definePageMeta({ layout: false });
 
@@ -98,72 +105,34 @@ onBeforeUnmount(() => {
 
 const id: string = useRoute().params.id as string;
 
-async function loadSynthesizer(id: string): PromisedRef<Synthesizer> {
-  return ref(await repositories.synthesizers.get(id))
-}
-
-async function loadGenerators(): PromisedRef<Generator[]> {
-  return ref(await repositories.generators.list(useSession().token));
-}
-
-async function loadModules(id: string, generatorsPromise: PromisedRef<Generator[]>): PromisedRef<AudioModule[]> {
-  const payloads: ModulePayload[] = await repositories.modules.list({ synthesizer_id: id });
-  return ref(await Promise.all(payloads.map(async (payload: ModulePayload) => {
-    return instanciateModule(payload, generatorsPromise)
-  })))
-}
-
-async function loadCables(id: string) {
-  return await repositories.links.list(id);
-}
-
-type LoaderKey = 'generators'|'modules'|'synthesizer'|'cables'
-const loads: Ref<Record<LoaderKey, boolean>> = ref({
-  generators: true,
-  synthesizer: true,
-  modules: true,
-  cables: true,
-})
-
-function markedLoaded(key: LoaderKey): () => void {
-  return () => {
-    loads.value[key] = false;
-  }
-}
-
-const generatorsPromise = loadGenerators().finally(markedLoaded('generators'))
-const modulesPromise = loadModules(id, generatorsPromise).finally(markedLoaded('modules'))
-const synthesizerPromise = loadSynthesizer(id).finally(markedLoaded('synthesizer'))
-const cablespromise = loadCables(id).finally(markedLoaded('cables'))
-
-const loadAll = Promise.all([
-  generatorsPromise,
-  synthesizerPromise,
-  modulesPromise,
-  cablespromise,
-]);
-
 const synthesizer: Ref<Synthesizer> = ref(createEmptySynthesizer());
 const modules: Ref<AudioModule[]> = ref([]);
 const cables: Ref<Cable[]> = ref([]);
 const cableDrag: Ref<CableDrag> = ref(IDLE_DRAG)
 const cablesAdapter = createCables(toObjectId(id), () => modules.value, cables, cableDrag)
+
+const status = ref<ListStatus>("loading")
+
+const loading = ref<LoadingState>(INITIAL_LOADING)
+
+const generators = ref<ApiGenerator[]>([])
+
+const target: LoadTarget = {
+  loading,
+  synthesizer,
+  status,
+  modules,
+  generators,
+}
+
+const links = { fetch: () => listLinks(toObjectId(id)), plug: cablesAdapter.load }
+
+loadSynthesizerAdapter(toObjectId(id), target, links)
+
 provide(CABLES, cablesAdapter)
 
-const loading = ref(true);
-
-loadAll.then(async ([ _, synth, mods, links ]) => {
-  synthesizer.value = synth.value;
-  modules.value = mods.value;
-  await cablesAdapter.load(links)
-
-  useCoordinates().setReference(synthesizer.value);
-
-  loading.value = false;
-})
-
 async function createModule (payload: ModulePayload) {
-  await appendModule(await modulesPromise, payload, generatorsPromise);
+  await appendModule(modules, payload, target.generators.value);
 }
 
 const initialized: Ref<boolean> = ref(false);

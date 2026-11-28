@@ -1,9 +1,8 @@
-import type { AudioModule, ModulePayload, Parameters } from "~/types/modules/AudioModule";
+import type { AudioModule, Parameters } from "~/types/modules/AudioModule";
 import type { Channel } from "~/types/modules/Channel";
 import type { InnerLink } from "~/types/blueprints/InnerLink";
 import InnerNodesFactory from '~~/lib/factories/InnerNodes';
 import InnerLinksFactory from '~~/lib/factories/InnerLinks';
-import type { Generator } from '~~/types/Generator';
 import { initParameters } from "../functions/parameters";
 import type { ToolPort } from "~/types/blueprints/Port";
 import type { Blueprint } from "~/types/blueprints/Blueprint";
@@ -11,24 +10,26 @@ import type { Port } from "~/types/modules/Port";
 import type { Parameter } from "~/types/modules/Parameter";
 import type { ToolParameter } from "~/types/blueprints/Parameter";
 import { RACK_HEIGHT, SLOT_SIZE } from "../../features/synthesizers/core/shared/Constants"
-import type { Control, ModControl } from "~/types/blueprints/Control";
+import type { ModControl } from "~/types/blueprints/Control";
+import type { ApiGenerator } from "~/features/synthesizers/shell/dto/ApiGenerator.dto";
+import type { ApiModule } from "~/features/synthesizers/shell/dto/ApiModule.dto";
 
-export async function createModule(details: ModulePayload, generators: Promise<Ref<Generator[]>>,): Promise<AudioModule> {
+export async function createModule(details: ApiModule, generators: readonly ApiGenerator[]): Promise<AudioModule> {
   const module: AudioModule = {
     ...details,
     controls: [],
     parameters: {},
     ports: [],
-    channels: await createChannels(details, (await generators).value, details.voices),
+    channels: await createChannels(details, generators, details.voices),
     x: details.slot * SLOT_SIZE,
     y: details.rack * RACK_HEIGHT,
     width: details.slots * SLOT_SIZE,
     height: RACK_HEIGHT,
     deleted: false,
   }
-  module.parameters = initParameters(module, details.parameters);
+  module.parameters = initParameters(module, details.parameters.map(p => ({ ...p, mod: module })));
   module.ports = instanciatePorts(module, details.ports);
-  module.controls = details.controls.map((c: Control): ModControl => ({ ...c, module }));
+  module.controls = details.controls.map((c): ModControl => ({ ...c, module }));
 
   usePorts().addModulePorts(module);
   return module;
@@ -48,7 +49,7 @@ function instanciatePorts(module: AudioModule, ports: Array<ToolPort>): Array<Po
  * 
  * @returns the list of channels created with the given schema of nodes and links.
  */
-export function createChannels(details: ModulePayload, generators: Array<Generator>, voices: number): Promise<Array<Channel>> {
+export function createChannels(details: ApiModule, generators: readonly ApiGenerator[], voices: number): Promise<Array<Channel>> {
   const arr: Array<number> = new Array(voices).fill(null).map((_, i) => i);
   return Promise.all(arr.map(async (_, index: number) => {
     const nodes: Record<string, AudioNode> = await InnerNodesFactory.create(details.nodes, generators);

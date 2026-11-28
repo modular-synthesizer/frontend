@@ -343,6 +343,7 @@
     },
     "loader": {
       "cables": "Plugging cables",
+      "failed": "This synthesizer could not be loaded.",
       "generators": "Loading sound generators",
       "modules": "Instanciating modules",
       "synthesizer": "Fetching synthesizer informations"
