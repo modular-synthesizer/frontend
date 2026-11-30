@@ -1,8 +1,8 @@
 import type { AudioModule, ModulePayload } from "~/types/modules/AudioModule";
 import { repositories } from '~/lib/repositories';
-import type { Generator } from '~/types/Index';
 import { createModule } from '../factories/modules';
 import { find } from 'lodash';
+import type { ApiGenerator } from "~/features/synthesizers/shell/dto/ApiGenerator.dto";
 
 export function deleteModule(module: AudioModule) {
   module.deleted = true;
@@ -17,7 +17,7 @@ export function deleteModule(module: AudioModule) {
  * @param synthesizer the synthesizer receiving the newly instanciated module.
  * @param module the payload (informations) of the module to instanciate.
  */
-export async function appendModule(modules: Ref<AudioModule[]>, module: ModulePayload, generators: Promise<Ref<Generator[]>>) {
+export async function appendModule(modules: Ref<AudioModule[]>, module: ModulePayload, generators: ApiGenerator[]) {
   if (find(modules.value, { id: module.id })) return;
   if (modules.value === undefined) modules.value = []
   const instance: AudioModule = await createModule(module, generators);
