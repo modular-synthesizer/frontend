@@ -7,7 +7,9 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "test": "vitest run"
+    "test": "vitest run",
+    "generate:identity": "node --env-file-if-exists=.env scripts/fetch-identity-contract.mjs && openapi-ts",
+    "check:identity": "npm run generate:identity && git diff --exit-code -- features/shared/contracts/identity && test -z \"$(git ls-files --others --exclude-standard -- features/shared/contracts/identity)\""
   },
   "dependencies": {
     "@mdi/font": "7.4.47",
@@ -21,9 +23,11 @@
     "uuid": "^11.1.0",
     "vue": "3.5.45",
     "vue-i18n": "10.0.5",
-    "vuetify": "3.7.16"
+    "vuetify": "3.7.16",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
     "@types/node": "^26.6.6",
     "jsdom": "^29.1.1",
     "typescript": "^6.0.3",
