@@ -1,6 +1,6 @@
 import { ko, ok, type Result } from "../../../shared/results/result"
 import { USERNAME_MIN_LENGTH } from "../../../shared/data/Constants"
-import { EMAIL_FORMAT } from "../data/Constants"
+import { EMAIL_FORMAT } from "../../../shared/data/Constants"
 import type { Registration } from "../data/Registration.type"
 import type { RegistrationError } from "../data/RegistrationError.type"
 
