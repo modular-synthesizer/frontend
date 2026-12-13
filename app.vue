@@ -14,12 +14,9 @@
 </template>
 
 <script lang="ts" setup>
-import { refreshAdapter } from '~/features/sessions/shell/legacy/refresh.adapter';
-
 useHead({ htmlAttrs: { lang: 'fr' } });
 
 useCoordinates().initUpdates();
-refreshAdapter()
 
 window.addEventListener("beforeunload", () => {
   useKeyboardEvents().cancel();

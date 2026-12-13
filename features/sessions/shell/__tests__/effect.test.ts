@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest"
 import type { Session } from "../../core/data/Session.type"
 import type { SessionsEffect } from "../../core/data/Effect.type"
 import { makeRunEffect, type SessionPorts } from "../effect"
-import { toObjectId } from "../../../shared/data/ObjectId.type"
 import { ko, ok, type Result } from "../../../shared/results/result"
 import type { HttpError } from "../../../shared/http/http"
 
@@ -19,8 +18,14 @@ const createPorts = (response: Result<void, HttpError> = ok(undefined)) => {
   return { ports, calls }
 }
 
-const account = { id: toObjectId("test"), username: "testuser", email: "email@test.com" }
-const session: Session = { token: "test.token", rights: [], admin: true, account }
+const session: Session = {
+  accessToken: "access.token",
+  accessExpiresAt: 1797156300000,
+  refreshToken: "refresh.token",
+  refreshExpiresAt: 1797760800000,
+  account: { id: "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e", username: "testuser" },
+  permissions: [],
+}
 
 describe("makeRunEffect", () => {
   it("runs the storage effect", async () => {

@@ -7,7 +7,8 @@ import type { Right } from "~/types/permissions/Right";
 const defaultSession: Session = {
   id: '', token: '', admin: false, rights: [], account: {
     id: '', username: 'unknown', email: 'unknown@synple.app'
-  }
+  },
+  refreshToken: "", accessExpiresAt: 0
 }
 
 function reset() {

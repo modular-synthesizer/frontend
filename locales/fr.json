@@ -79,6 +79,7 @@
       "uniq": "Cette adresse email est déjà utilisée"
     },
     "form": {
+      "invalid": "Vos identifiants semblent incorrects",
       "unknown": "Erreur inconnue, veuillez contacter l'administrateur du site."
     },
     "password": {
@@ -131,7 +132,7 @@
     "button": "Se connecter",
     "hints": {
       "password": "Entrez votre mot de passe",
-      "username": "Entrez votre nom d'utilisateur en respectant la casse"
+      "email": "Entrez votre adresse email"
     },
     "title": "Connexion"
   },

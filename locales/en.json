@@ -79,6 +79,7 @@
       "uniq": "This email address is already used"
     },
     "form": {
+      "invalid": "Your credentials seem incorrect",
       "unknown": "Unknown error, please contact the site's administrator."
     },
     "password": {
@@ -131,7 +132,7 @@
     "button": "Log in",
     "hints": {
       "password": "Enter your password",
-      "username": "Enter your username (case-sensitive)"
+      "email": "Enter your email address"
     },
     "title": "Log in"
   },
