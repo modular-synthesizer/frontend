@@ -3,50 +3,45 @@ import { validateCredentials } from "../validateCredentials.process";
 
 describe("validateCredentials", () => {
   it("returns OK for valid credentials", () => {
-    const credentials = { username: "testusername", password: "testpassword"}
+    const credentials = Object.freeze({ email: "test@email.com", password: "testpassword"})
     const result = validateCredentials(credentials)
 
     expect(result.orNull()).toEqual(credentials)
     expect(result.orNull()).not.toBe(credentials)
   })
-  it("returns OK if the username is just the correct length", () => {
-    const credentials = { username: "length", password: "testpassword"}
+  it("returns the correct error for a missing email", () => {
+    const credentials = Object.freeze({ email: "", password: "testpassword"})
     const result = validateCredentials(credentials)
 
-    expect(result.orNull()).toEqual(credentials)
-    expect(result.orNull()).not.toBe(credentials)
+    expect(result.error()).toEqual([ { field: "email", reason: "required" } ])
   })
-  it("returns the correct error for a missing username", () => {
-    const credentials = { username: "", password: "testpassword"}
+  it("returns the correct error for an email address with an invalid format", () => {
+    const credentials = Object.freeze({ email: "test", password: "testpassword"})
     const result = validateCredentials(credentials)
 
-    expect(result.error()).toEqual([ { field: "username", reason: "required" } ])
+    expect(result.error()).toEqual([ { field: "email", reason: "format" } ])
   })
   it("returns the correct error for a missing password", () => {
-    const credentials = { username: "testusername", password: ""}
+    const credentials = Object.freeze({ email: "test@email.com", password: ""})
     const result = validateCredentials(credentials)
 
     expect(result.error()).toEqual([ { field: "password", reason: "required" } ])
   })
-  it("returns the correct error for a username too short", () => {
-    const credentials = { username: "short", password: "testpassword"}
-    const result = validateCredentials(credentials)
-
-    expect(result.error()).toEqual([ { field: "username", reason: "minsize" } ])
-  })
   it("can combine errors", () => {
-    const credentials = { username: "test", password: ""}
+    const credentials = Object.freeze({ email: "test", password: ""})
     const result = validateCredentials(credentials)
 
     expect(result.error()).toEqual([
-      { field: "username", reason: "minsize" },
+      { field: "email", reason: "format" },
       { field: "password", reason: "required" }
     ])
   })
-  it("can handle frozen objects", () => {
-    const credentials = Object.freeze({ username: "testusername", password: "testpassword"})
+  it("trims the email in the process", () => {
+    const credentials = Object.freeze({ email: " test@email.com  ", password: "testpassword"})
+    const expected = { ...credentials, email: "test@email.com" }
     const result = validateCredentials(credentials)
 
-    expect(result.orNull()).toEqual(credentials)
+    expect(result.orNull()).toEqual(expected)
+    expect(result.orNull()).not.toBe(credentials)
   })
 })

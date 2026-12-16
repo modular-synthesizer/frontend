@@ -1,8 +1,13 @@
 import type { ObjectId } from "../../../shared/data/ObjectId.type"
 
-export type Session = {
-  token: string
-  admin: boolean
-  rights: string[]
-  account: { id: ObjectId, username: string, email: string }
+export type AccessToken = {
+  accessToken: string
+  accessExpiresAt: number
+  account: { id: string, username: string }
+  permissions: string[]
+}
+
+export type Session = AccessToken & {
+  refreshToken: string
+  refreshExpiresAt: number
 }

@@ -11,12 +11,13 @@
             </v-alert>
           </div>
           <v-text-field
-            :label="$t('register.labels.username')"
-            :hint="$t('login.hints.username')"
-            :placeholder="$t('register.placeholders.username')"
+            :label="$t('register.labels.email')"
+            :hint="$t('login.hints.email')"
+            :placeholder="$t('register.placeholders.email')"
             variant="outlined"
-            v-model="account.username"
-            autocomplete="username"
+            v-model="account.email"
+            autocomplete="email"
+            type="email"
             class="mb-3"
           />
           <v-text-field
@@ -44,7 +45,7 @@ import type { Credentials } from '~/features/sessions/core/data/Credentials.type
 import type { LoginError } from '~/features/sessions/core/data/LoginError.type';
 import { login } from '~/features/sessions/shell/legacy/login.adapter';
 
-const account: Ref<Credentials> = ref({ username: '', password: '' });
+const account: Ref<Credentials> = ref({ email: '', password: '' });
 
 const loading: Ref<boolean> = ref(false);
 

@@ -2,32 +2,32 @@ import { describe, expect, it } from "vitest"
 import { toLoginError } from "../toLoginError"
 
 describe("toLoginError", () => {
-  it("returns the correct error for an unknown username", () => {
-    const result = toLoginError({ status: 404, key: "username", message: "unknown" })
-    expect(result).toEqual({ field: "username", reason: "unknown" })
+  it("returns form.invalid for invalid credentials", () => {
+    const result = toLoginError({ status: 401, code: "session/invalid-credentials", errors: [] })
+    expect(result).toEqual({ field: "form", reason: "invalid" })
   })
-  it("returns the correct error for a forbidden username", () => {
-    const result = toLoginError({ status: 403, key: "username", message: "forbidden" })
-    expect(result).toEqual({ field: "username", reason: "forbidden" })
+  it("returns email.format for an invalid email", () => {
+    const result = toLoginError({
+      status: 400,
+      code: "request/invalid",
+      errors: [{ path: "email", message: "Invalid email" }],
+    })
+    expect(result).toEqual({ field: "email", reason: "format" })
   })
-  it("returns the correct error for a non-given username", () => {
-    const result = toLoginError({ status: 400, key: "username", message: "required" })
-    expect(result).toEqual({ field: "username", reason: "required" })
+  it("returns form.invalid for an invalid password", () => {
+    const result = toLoginError({
+      status: 400,
+      code: "request/invalid",
+      errors: [{ path: "password", message: "Too short" }],
+    })
+    expect(result).toEqual({ field: "form", reason: "invalid" })
   })
-  it("returns the correct error for a non-given password", () => {
-    const result = toLoginError({ status: 400, key: "password", message: "required" })
-    expect(result).toEqual({ field: "password", reason: "required" })
-  })
-  it("returns the correct error for an unknown http error", () => {
-    const result = toLoginError({ status: 500, key: "password", message: "required" })
+  it("returns form.unknown for a server error", () => {
+    const result = toLoginError({ status: 503, code: "session/invalid-credentials", errors: [] })
     expect(result).toEqual({ field: "form", reason: "unknown" })
   })
-  it("returns the correct error for service unavailable error", () => {
-    const result = toLoginError({ status: 503, key: "password", message: "required" })
-    expect(result).toEqual({ field: "form", reason: "unknown" })
-  })
-  it("returns the correct error for a wrong key/message couple", () => {
-    const result = toLoginError({ status: 403, key: "password", message: "forbidden" })
+  it("returns form.unknown for an unknown code", () => {
+    const result = toLoginError({ status: 403, code: "session/whatever", errors: [] })
     expect(result).toEqual({ field: "form", reason: "unknown" })
   })
 })

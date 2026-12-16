@@ -1,6 +1,4 @@
 export type LoginError =
-  | { field: "username", reason: "required" | "minsize" | "unknown" | "forbidden" }
+  | { field: "email", reason: "required" | "format" }
   | { field: "password", reason: "required" }
-  | { field: "form", reason: "unknown" }
-
-export type LoginField = "username" | "password"
+  | { field: "form", reason: "invalid" | "unknown" }

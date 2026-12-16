@@ -11,4 +11,8 @@ export type Session = Identified & {
   rights: Right[];
   // The informations about the account that created this session.
   account: UnauthenticatedAccount;
+
+  refreshToken: string
+
+  accessExpiresAt: number
 }

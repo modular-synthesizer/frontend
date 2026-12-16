@@ -14,12 +14,13 @@
 </template>
 
 <script lang="ts" setup>
-import { refreshAdapter } from '~/features/sessions/shell/legacy/refresh.adapter';
+import { startupAdapter } from '~/features/sessions/shell/legacy/startup.adapter';
 
 useHead({ htmlAttrs: { lang: 'fr' } });
 
 useCoordinates().initUpdates();
-refreshAdapter()
+
+startupAdapter()
 
 window.addEventListener("beforeunload", () => {
   useKeyboardEvents().cancel();

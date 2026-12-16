@@ -1,1 +1,0 @@
-export const EMAIL_FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
