@@ -4,3 +4,5 @@ export const ANONYMOUS_ROUTES: readonly string[] = [ "login", "register" ]
 export const PUBLIC_ROUTES: readonly string[] = [ "index" ]
 
 export const HOME_PATH = "/"
+
+export const RENEWAL_MARGIN = 30_000

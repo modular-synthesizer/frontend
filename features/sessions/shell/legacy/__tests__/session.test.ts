@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Session } from "../../../core/data/Session.type";
-import { toLegacySession } from "../session.mapper"
+import type { AccessToken, Session } from "../../../core/data/Session.type";
+import { toLegacySession, toLegacyToken } from "../session.mapper"
 
 describe("toLegacySession", () => {
   const session: Session = {
@@ -49,5 +49,24 @@ describe("toLegacySession", () => {
       { id: "", label: "accounts:read" },
       { id: "", label: "groups:write" }
     ])
+  })
+})
+
+describe("toLegacyToken", () => {
+  it("translates an access token as a legacy token", () => {
+    const token: AccessToken = {
+      accessToken: "test token",
+      accessExpiresAt: 5000,
+      account: { id: "test ID", username: "test username" },
+      permissions: [ "test::right" ]
+    }
+    expect(toLegacyToken(token)).toEqual({
+      token: "test token",
+      accessExpiresAt: 5000,
+      account: { username: "test username" },
+      rights: [
+        { id: "", label: "test::right" }
+      ]
+    })
   })
 })

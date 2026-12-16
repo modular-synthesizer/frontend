@@ -1,6 +1,7 @@
 import { useStorage } from "@vueuse/core"
 import { find } from "lodash";
 import { isAuthenticated } from "~/features/sessions/core/shared/isAuthenticated";
+import type { LegacyToken } from "~/types/authentication/AccessToken";
 import type { Session } from "~/types/authentication/Session"
 import type { Right } from "~/types/permissions/Right";
 
@@ -44,6 +45,20 @@ export function useSession() {
     },
     store(session: Session) {
       storage.value = session
+    },
+    storeToken({ accessExpiresAt, token, rights, account }: LegacyToken) {
+      const newAccount = {
+        ...storage.value.account, username: account.username
+      }
+      storage.value = {
+        ...storage.value, accessExpiresAt, rights, token, account: newAccount
+      }
+    },
+    get refreshToken(): string {
+      return storage.value.refreshToken
+    },
+    get accessExpiresAt(): number {
+      return storage.value.accessExpiresAt
     },
     reset,
     clear,

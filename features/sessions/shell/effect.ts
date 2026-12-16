@@ -1,10 +1,12 @@
 import { assertNever, type RunEffectFct } from "../../shared/facts"
 import type { SessionsEffect } from "../core/data/Effect.type"
-import type { Session } from "../core/data/Session.type"
+import type { AccessToken, Session } from "../core/data/Session.type"
 import { deleteSession, type DeleteSessionFct } from "./api/deleteSession.http"
-import { toLegacySession } from "./legacy/session.mapper"
+import { toLegacySession, toLegacyToken } from "./legacy/session.mapper"
 
 type StoragePort = (session: Session) => void
+
+type TokenStoragePort = (accessToken: AccessToken) => void
 
 type NavigationPort = (to: string) => void
 
@@ -15,11 +17,12 @@ export type SessionPorts = {
   navigate: NavigationPort,
   deleteSession: DeleteSessionFct,
   clear: ClearPort,
+  storeToken: TokenStoragePort,
 }
 
 export type RunEffectFactory = (ports: SessionPorts) => RunEffectFct<SessionsEffect>
 
-export const makeRunEffect: RunEffectFactory = ({ store, navigate, deleteSession, clear }) => async effect => {
+export const makeRunEffect: RunEffectFactory = ({ store, storeToken, navigate, deleteSession, clear }) => async effect => {
   switch (effect.type) {
     case "sessions.navigate":
       return navigate(effect.to)
@@ -29,6 +32,8 @@ export const makeRunEffect: RunEffectFactory = ({ store, navigate, deleteSession
       return clear();
     case "sessions.session.delete":
       return (await deleteSession(effect.token)).or(undefined);
+    case "sessions.token.store":
+      return storeToken(effect.token)
     default:
       assertNever(effect)
   }
@@ -39,6 +44,7 @@ const ports: SessionPorts = {
   navigate: path => navigateTo(path),
   clear: () => useSession().clear(),
   deleteSession,
+  storeToken: token => useSession().storeToken(toLegacyToken(token))
 }
 
 export const runEffect = makeRunEffect(ports)
