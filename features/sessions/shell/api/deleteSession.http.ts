@@ -1,10 +1,11 @@
-import type { HttpError, HttpRequest } from "../../../shared/http/http"
-import { del } from "../../../shared/http/nuxt.http"
+import type { IdentityError, IdentityRequest } from "../../../shared/http/identity.http"
 import { ok, type Result } from "../../../shared/results/result"
+import { identity } from "../../../shared/http/identity.nuxt.http"
 
-export type DeleteSessionFct = (token: string) => Promise<Result<void, HttpError>>
+export type DeleteSessionFct = (token: string) => Promise<Result<void, IdentityError>>
 
-export const makeDeleteSession = (del: HttpRequest): DeleteSessionFct => async token =>
-  (await del(`/proxy/sessions/${token}`, {})).flatMap(() => ok<void, HttpError>(undefined))
+export const makeDeleteSession = (del: IdentityRequest): DeleteSessionFct => async accessToken =>
+  (await del("/sessions/current", {}, accessToken))
+    .flatMap(() => ok<void, IdentityError>(undefined))
 
-export const deleteSession = makeDeleteSession(del)
+export const deleteSession = makeDeleteSession(identity.del)

@@ -3,11 +3,11 @@ import type { AccessToken, Session } from "../../core/data/Session.type"
 import type { SessionsEffect } from "../../core/data/Effect.type"
 import { makeRunEffect, type SessionPorts } from "../effect"
 import { ko, ok, type Result } from "../../../shared/results/result"
-import type { HttpError } from "../../../shared/http/http"
+import type { IdentityError } from "~/features/shared/http/identity.http"
 
 type Call = [ port: keyof SessionPorts, argument?: unknown ]
 
-const createPorts = (response: Result<void, HttpError> = ok(undefined)) => {
+const createPorts = (response: Result<void, IdentityError> = ok(undefined)) => {
   const calls: Call[] = []
   const ports: SessionPorts = {
     store: session => { calls.push([ "store", session ]) },
@@ -46,7 +46,7 @@ describe("makeRunEffect", () => {
     expect(calls).toEqual([ [ "deleteSession", "test.token" ] ])
   })
   it("ignores a failed deletion", async () => {
-    const { ports, calls } = createPorts(ko({ status: 500, key: "unknown", message: "unknown" }))
+    const { ports, calls } = createPorts(ko({ status: 500, code: "unknown", errors: [] }))
     await expect(makeRunEffect(ports)({ type: "sessions.session.delete", token: "test.token" })).resolves.toBeUndefined()
     expect(calls).toEqual([ [ "deleteSession", "test.token" ] ])
   })
