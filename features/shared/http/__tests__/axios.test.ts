@@ -1,6 +1,6 @@
 import axios, { AxiosError, type AxiosRequestHeaders, type AxiosResponse } from "axios";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createGet, toHttpError } from "../axios.http";
+import { createGet, createPut, toHttpError } from "../axios.http";
 import { ko, ok } from "../../results/result";
 
 describe("toHttpError", () => {
@@ -32,25 +32,38 @@ describe("toHttpError", () => {
 
 describe("createGet", () => {
   const headers = null as unknown as AxiosRequestHeaders
-  const tokens = () => ({ auth_token: "token.auth", tab_id: "token.tab" })
+  const credentials = async () => ({ bearer: "auth.token", tab_id: "token.tab" })
 
   afterEach(() => { vi.restoreAllMocks() })
 
   it("sends a GET request with the parameters and the tokens in the query string", async () => {
     const request = vi.spyOn(axios, "request").mockResolvedValue({ data: [] } as AxiosResponse)
-    await createGet(tokens)("/synthesizers", { type: "creator" })
+    await createGet(credentials)("/synthesizers", { type: "creator" })
     expect(request).toHaveBeenCalledOnce()
     expect(request).toHaveBeenCalledWith({
       method: "get",
       url: "/synthesizers",
-      params: { type: "creator", auth_token: "token.auth", tab_id: "token.tab" }
+      params: { type: "creator", tab_id: "token.tab" },
+      headers: { Authorization: "Bearer auth.token" }
+    })
+    expect(request.mock.calls[0]?.[0]).not.toHaveProperty("data")
+  })
+  it("does not send any authentication token or header if the bearer is empty", async () => {
+    const request = vi.spyOn(axios, "request").mockResolvedValue({ data: [] } as AxiosResponse)
+    await createGet(async () => ({ bearer: "", tab_id: "test.tab" }))("/synthesizers", { type: "creator" })
+    expect(request).toHaveBeenCalledOnce()
+    expect(request).toHaveBeenCalledWith({
+      method: "get",
+      url: "/synthesizers",
+      params: { type: "creator", tab_id: "test.tab" },
+      headers: {}
     })
     expect(request.mock.calls[0]?.[0]).not.toHaveProperty("data")
   })
   it("returns the data of a successful response", async () => {
     const data = [ { id: "id.a" } ]
     vi.spyOn(axios, "request").mockResolvedValue({ data } as AxiosResponse)
-    expect(await createGet(tokens)("/synthesizers", {})).toEqual(ok(data))
+    expect(await createGet(credentials)("/synthesizers", {})).toEqual(ok(data))
   })
   it("returns the converted error of a failed request", async () => {
     const response: AxiosResponse = {
@@ -58,8 +71,25 @@ describe("createGet", () => {
     }
     const error = new AxiosError("", "401", { headers }, {}, response)
     vi.spyOn(axios, "request").mockRejectedValue(error)
-    const result = await createGet(tokens)("/synthesizers", {})
+    const result = await createGet(credentials)("/synthesizers", {})
     expect(result).toEqual(ko(toHttpError(error)))
     expect(result).toEqual(ko({ status: 401, key: "auth_token", message: "expired" }))
+  })
+})
+
+describe("createPut", () => {
+  afterEach(() => { vi.restoreAllMocks() })
+
+  it("sends a PUT request with the tab id in the body and the bearer in the headers", async () => {
+    const request = vi.spyOn(axios, "request").mockResolvedValue({ data: {} } as AxiosResponse)
+    await createPut(async () => ({ bearer: "auth.token", tab_id: "token.tab" }))("/synthesizers/1", { name: "synth" })
+    expect(request).toHaveBeenCalledOnce()
+    expect(request).toHaveBeenCalledWith({
+      method: "put",
+      url: "/synthesizers/1",
+      data: { name: "synth", tab_id: "token.tab" },
+      headers: { Authorization: "Bearer auth.token" }
+    })
+    expect(request.mock.calls[0]?.[0]).not.toHaveProperty("params")
   })
 })

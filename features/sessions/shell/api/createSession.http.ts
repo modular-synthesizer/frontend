@@ -1,7 +1,7 @@
 import type { Credentials } from "../../core/data/Credentials.type";
 import type { Session } from "../../core/data/Session.type";
 import { type Result } from "../../../shared/results/result";
-import { identity } from "../../../shared/http/nuxt.http";
+import { identity } from "../../../shared/http/identity.nuxt.http";
 import { parseSession } from "../dto/Session.dto";
 import type { IdentityError, IdentityRequest } from "../../../shared/http/identity.http";
 

@@ -21,11 +21,14 @@ export default defineEventHandler(async (event) => {
 
   const url = `${process.env.API_URL}${event.path?.replace("/proxy", "")}`
 
+  const authorization = getHeader(event, 'authorization')
+
   const config = {
     method: event.node.req.method,
     url: url,
     params: getQuery(event),
     data: body,
+    headers: authorization ? { Authorization: authorization } : {},
   };
 
   const results = (await instance(config) as any);

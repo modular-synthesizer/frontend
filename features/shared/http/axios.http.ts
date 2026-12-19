@@ -2,8 +2,6 @@ import axios from "axios"
 import type { HttpError, HttpMethod, HttpRequest } from "./http"
 import { ko, ok } from "../results/result"
 
-export type Tokens = { auth_token: string, tab_id: string }
-
 export type ToHttpErrorFct = (e: unknown) => HttpError
 
 const UNKNOWN_ERROR = { status: 500, key: "unknown", message: "unknown" }
@@ -14,26 +12,36 @@ export const toHttpError: ToHttpErrorFct = e => {
   return { status: e.response.status, key, message }
 }
 
-export const createPut = (tokens: () => Tokens): HttpRequest => createRequesterWithBody(tokens, "put")
+type CredentialsFactory = () => Promise<Credentials>
 
-export const createPost = (tokens: () => Tokens): HttpRequest => createRequesterWithBody(tokens, "post")
+export const createPut = (credentials: CredentialsFactory): HttpRequest => createRequesterWithBody(credentials, "put")
 
-export const createDelete = (tokens: () => Tokens): HttpRequest => createRequesterWithParams(tokens, "delete")
+export const createPost = (credentials: CredentialsFactory): HttpRequest => createRequesterWithBody(credentials, "post")
 
-export const createGet = (tokens: () => Tokens): HttpRequest => createRequesterWithParams(tokens, "get")
+export const createDelete = (credentials: CredentialsFactory): HttpRequest => createRequesterWithParams(credentials, "delete")
 
-export type RequesterFactory = (tokens: () => Tokens, method: HttpMethod) => HttpRequest
+export const createGet = (credentials: CredentialsFactory): HttpRequest => createRequesterWithParams(credentials, "get")
 
-const createRequesterWithBody: RequesterFactory = (tokens, method) => (url, body) =>
-  axios.request({ method, url, data: { ...body, ...tokens() } })
+export type Credentials = { bearer: string, tab_id: string }
+
+export type RequesterFactory = (credentials: CredentialsFactory, method: HttpMethod) => HttpRequest
+
+export const buildHeaders: (bearer: string) => { Authorization?: string } = bearer => bearer ? { Authorization: `Bearer ${bearer}` } : {}
+
+const createRequesterWithBody: RequesterFactory = (credentials, method) => async (url, body) => {
+  const { bearer, tab_id } = await credentials()
+  return axios.request({ method, url, data: { ...body, tab_id }, headers: buildHeaders(bearer) })
     .then(
       r => ok<unknown, HttpError>(r.data),
       e => ko<unknown, HttpError>(toHttpError(e))
     )
+}
 
-const createRequesterWithParams: RequesterFactory = (tokens, method) => (url, params) =>
-  axios.request({ method, url, params: { ...params, ...tokens() } })
+const createRequesterWithParams: RequesterFactory = (credentials, method) => async (url, params) => {
+  const { bearer, tab_id } = await credentials()
+  return axios.request({ method, url, params: { ...params, tab_id }, headers: buildHeaders(bearer) })
     .then(
       r => ok<unknown, HttpError>(r.data),
       e => ko<unknown, HttpError>(toHttpError(e))
     )
+}

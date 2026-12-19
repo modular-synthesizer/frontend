@@ -1,4 +1,4 @@
-import { freshToken } from "~/features/sessions/shell/legacy/freshToken.adapter"
+import { freshToken } from "../features/sessions/shell/legacy/freshToken.adapter"
 
 export function useAccessToken() {
   return {

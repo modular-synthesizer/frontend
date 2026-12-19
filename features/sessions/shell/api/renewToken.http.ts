@@ -1,6 +1,6 @@
 import type { AccessToken } from "../../core/data/Session.type";
 import { type Result } from "../../../shared/results/result";
-import { identity } from "../../../shared/http/nuxt.http";
+import { identity } from "../../../shared/http/identity.nuxt.http";
 import { parseAccessToken } from "../dto/Session.dto";
 import type { IdentityError, IdentityRequest } from "../../../shared/http/identity.http";
 
