@@ -1,34 +1,49 @@
-import { describe, expect, it } from "vitest";
-import { toRegistrationError } from "../toRegistrationError";
+import { describe, expect, it } from "vitest"
+import { toRegistrationError } from "../toRegistrationError"
 
 describe("toRegistrationError", () => {
-  it.each([
-    [ "username", "required", "username", "required" ],
-    [ "username", "uniq", "username", "uniq" ],
-    [ "username", "length", "username", "minsize" ],
-    [ "email", "required", "email", "required" ],
-    [ "email", "uniq", "email", "uniq" ],
-    [ "email", "format", "email", "format" ],
-    [ "password", "required", "password", "required" ],
-    [ "password_confirmation", "required", "password_confirmation", "required" ],
-    [ "password_confirmation", "confirmation", "password_confirmation", "confirmation" ],
-  ])("correctly translates an API error %s.%s into a domain error %s.%s", (key, message, field, reason) => {
-    const result = toRegistrationError({ status: 400, key, message })
-    expect(result).toEqual({ field, reason })
-  })
-  it("fails with an unknown error if the known API error is >= 500", () => {
-    expect(toRegistrationError({ status: 500, key: "username", message: "uniq" })).toEqual({ field: "form", reason: "unknown" })
-  })
-  it("fails with an unknown error if the key/message couple is unknown", () => {
-    expect(toRegistrationError({ status: 400, key: "foo", message: "bar" })).toEqual({ field: "form", reason: "unknown" })
+  it("returns form.mailer when the mailer is unavailable", () => {
+    const result = toRegistrationError({ status: 503, code: "mailer/unavailable", errors: [] })
+    expect(result).toEqual({ field: "form", reason: "mailer" })
   })
   it.each([
-    [ "username", "forbidden" ],
-    [ "password", "uniq" ],
-  ])("fails with an unknown error if message is unknown for the key", (key, message) => {
-    expect(toRegistrationError({ status: 400, key, message })).toEqual({ field: "form", reason: "unknown" })
+    [ "registration/invalid-code", "invalid" ],
+    [ "registration/code-expired", "expired" ],
+    [ "registration/code-exhausted", "exhausted" ],
+  ])("translates %s into code.%s", (code, reason) => {
+    const result = toRegistrationError({ status: 400, code, errors: [] })
+    expect(result).toEqual({ field: "code", reason })
   })
-  it("fails with an unknown error if the API error lacks some fields", () => {
-    expect(toRegistrationError({ status: 400 })).toEqual({ field: "form", reason: "unknown" })
+  it("returns email.format for an invalid request on the email", () => {
+    const result = toRegistrationError({
+      status: 400,
+      code: "request/invalid",
+      errors: [ { path: "email", message: "Invalid email" } ],
+    })
+    expect(result).toEqual({ field: "email", reason: "format" })
+  })
+  it("returns code.invalid for an invalid request on the code", () => {
+    const result = toRegistrationError({
+      status: 400,
+      code: "request/invalid",
+      errors: [ { path: "code", message: "Invalid code" } ],
+    })
+    expect(result).toEqual({ field: "code", reason: "invalid" })
+  })
+  it("returns form.unknown for a server error, even with a known code", () => {
+    const result = toRegistrationError({ status: 500, code: "registration/invalid-code", errors: [] })
+    expect(result).toEqual({ field: "form", reason: "unknown" })
+  })
+  it("returns form.unknown for an unknown code", () => {
+    const result = toRegistrationError({ status: 400, code: "registration/whatever", errors: [] })
+    expect(result).toEqual({ field: "form", reason: "unknown" })
+  })
+  it("returns form.unknown for an invalid request on another field", () => {
+    const result = toRegistrationError({
+      status: 400,
+      code: "request/invalid",
+      errors: [ { path: "username", message: "Invalid username" } ],
+    })
+    expect(result).toEqual({ field: "form", reason: "unknown" })
   })
 })

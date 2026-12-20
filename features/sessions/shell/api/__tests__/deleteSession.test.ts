@@ -1,22 +1,12 @@
 import { describe, expect, it } from "vitest"
 import { ko, ok, type Result } from "../../../../shared/results/result"
-import type { IdentityError, IdentityRequest } from "../../../../shared/http/identity.http"
+import type { IdentityError } from "../../../../shared/http/identity.http"
 import { makeDeleteSession } from "../deleteSession.http"
-
-type Call = { path: string, body: Record<string, unknown>, bearer?: string }
-
-const fakeDel = (response: Result<unknown, IdentityError>) => {
-  const calls: Call[] = []
-  const del: IdentityRequest = async (path, body, bearer) => {
-    calls.push({ path, body, bearer })
-    return response
-  }
-  return { del, calls }
-}
+import { identityRecorder } from "../../../../shared/http/__tests__/utils/identityRecorder"
 
 const run = async (response: Result<unknown, IdentityError>) => {
-  const { del, calls } = fakeDel(response)
-  const result = await makeDeleteSession(del)("access.token")
+  const { requester, calls } = identityRecorder(response)
+  const result = await makeDeleteSession(requester)("access.token")
   return { result, calls }
 }
 

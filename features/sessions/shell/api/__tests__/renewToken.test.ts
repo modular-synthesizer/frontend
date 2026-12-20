@@ -1,18 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { ko, ok, type Result } from "../../../../shared/results/result"
-import type { IdentityError, IdentityRequest } from "../../../../shared/http/identity.http"
+import type { IdentityError } from "../../../../shared/http/identity.http"
 import { makeRenewToken } from "../renewToken.http"
-
-type Call = { path: string, body: Record<string, unknown>, bearer?: string }
-
-const fakePost = (response: Result<unknown, IdentityError>) => {
-  const calls: Call[] = []
-  const post: IdentityRequest = async (path, body, bearer) => {
-    calls.push({ path, body, bearer })
-    return response
-  }
-  return { post, calls }
-}
+import { identityRecorder } from "../../../../shared/http/__tests__/utils/identityRecorder"
 
 const sub = "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e"
 const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url")
@@ -25,8 +15,8 @@ const payload = {
 }
 
 const run = async (response: Result<unknown, IdentityError>, input = "") => {
-  const { post, calls } = fakePost(response)
-  const result = await makeRenewToken(post)(input)
+  const { requester, calls } = identityRecorder(response)
+  const result = await makeRenewToken(requester)(input)
   return { result, calls }
 }
 

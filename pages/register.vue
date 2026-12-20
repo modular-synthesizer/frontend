@@ -1,101 +1,116 @@
 <template>
   <v-container>
     <v-row no-gutters>
-      <v-col cols="12" sm="8" offset-sm="2">
-        <template v-if="registered">
-          <v-alert type="success">
-            {{ $t('register.messages.success') }}
-          </v-alert>
-        </template>
-        <template v-else>
-          <div class="text-h3 mb-5">{{ $t('register.title') }}</div>
-          <v-form @submit.prevent="submitRegistration">
-            <div class="mb-5">
-              <v-alert type="error" variant="outlined" v-if="errors.length">
-                <v-alert-title>{{ $t("register.errors") }}</v-alert-title>
-                <div v-for="error in errors" :key="`errors.${error.field}.${error.reason}`">
-                  {{ $t(`errors.${error.field}.${error.reason}`) }}
-                </div>
-              </v-alert>
+      <v-col cols="12" sm="8" lg="4" offset-sm="2" offset-lg="4">
+        <div class="text-h3 mb-5">{{ $t('register.title') }}</div>
+        <div class="text-subtitle-1 mb-5">{{ $t(`register.steps.${current.step}`) }}</div>
+
+        <div class="mb-5">
+          <v-alert type="error" variant="outlined" v-if="errors.length">
+            <v-alert-title>{{ $t('register.errors') }}</v-alert-title>
+            <div v-for="error in errors" :key="`errors.${error.field}.${error.reason}`">
+              {{ $t(`errors.${error.field}.${error.reason}`) }}
             </div>
-            <v-row no-gutters>
-              <v-col :cols="12" :md="6" class="pr-md-2">
-                <v-text-field
-                  :label="$t('register.labels.username')"
-                  :hint="$t('register.hints.username')"
-                  :placeholder="$t('register.placeholders.username')"
-                  variant="outlined"
-                  v-model="registration.username"
-                  class="mb-3"
-                />
-              </v-col>
-              <v-col :cols="12" :md="6" class="pl-md-2">
-                <v-text-field
-                  :label="$t('register.labels.email')"
-                  :hint="$t('register.hints.email')"
-                  :placeholder="$t('register.placeholders.email')"
-                  type="email"
-                  v-model="registration.email"
-                  variant="outlined"
-                  class="mb-3"
-                />
-              </v-col>
-            </v-row>
-            <v-row no-gutters>
-              <v-col :cols="12" :md="6" class="pr-md-2">
-                <v-text-field
-                  :label="$t('register.labels.password')"
-                  :hint="$t('register.hints.password')"
-                  type="password"
-                  variant="outlined"
-                  v-model="registration.password"
-                  class="mb-3"
-                />
-              </v-col>
-              <v-col :cols="12" :md="6" class="pl-md-2">
-                <v-text-field
-                  :label="$t('register.labels.password_confirmation')"
-                  :hint="$t('register.hints.password_confirmation')"
-                  type="password"
-                  variant="outlined"
-                  v-model="registration.password_confirmation"
-                  class="mb-3"
-                />
-              </v-col>
-            </v-row>
-            <v-btn color="primary" type="submit" :disabled="loading">{{ $t('register.button') }}</v-btn>
-          </v-form>
-        </template>
+          </v-alert>
+        </div>
+
+        <v-form v-if="current.step === 'email'" @submit.prevent="submitEmail">
+          <v-text-field
+            :label="$t('register.labels.email')"
+            :hint="$t('register.hints.email')"
+            :placeholder="$t('register.placeholders.email')"
+            type="email"
+            autocomplete="email"
+            variant="outlined"
+            v-model="email"
+            class="mb-3"
+          />
+          <v-btn color="primary" type="submit" :loading="loading">{{ $t('register.buttons.requestCode') }}</v-btn>
+        </v-form>
+
+        <v-form v-else-if="current.step === 'code'" @submit.prevent="submitCode(current.email)">
+          <p class="mb-3">{{ $t('register.messages.codeSent', { email: current.email }) }}</p>
+          <v-text-field
+            :label="$t('register.labels.code')"
+            autocomplete="one-time-code"
+            variant="outlined"
+            v-model="code"
+            class="mb-3"
+          />
+          <v-btn color="primary" type="submit" :loading="loading">{{ $t('register.buttons.confirm') }}</v-btn>
+          <v-btn variant="text" :disabled="loading" @click="resendCode(current.email)">{{ $t('register.buttons.resendCode') }}</v-btn>
+          <v-btn variant="text" :disabled="loading" @click="changeEmail">{{ $t('register.buttons.changeEmail') }}</v-btn>
+        </v-form>
+
+        <v-form v-else @submit.prevent>
+          <v-text-field
+            :label="$t('register.labels.username')"
+            :hint="$t('register.hints.username')"
+            :placeholder="$t('register.placeholders.username')"
+            autocomplete="username"
+            variant="outlined"
+            v-model="profile.username"
+            class="mb-3"
+          />
+          <v-text-field
+            :label="$t('register.labels.password')"
+            :hint="$t('register.hints.password')"
+            type="password"
+            autocomplete="new-password"
+            variant="outlined"
+            v-model="profile.password"
+            class="mb-3"
+          />
+          <v-text-field
+            :label="$t('register.labels.password_confirmation')"
+            :hint="$t('register.hints.password_confirmation')"
+            type="password"
+            autocomplete="new-password"
+            variant="outlined"
+            v-model="profile.password_confirmation"
+            class="mb-3"
+          />
+          <v-btn color="primary" type="submit" disabled>{{ $t('register.button') }}</v-btn>
+        </v-form>
       </v-col>
     </v-row>
   </v-container>
 </template>
 
 <script lang="ts" setup>
-import type { Registration } from '~/features/accounts/core/data/Registration.type'
+import type { NextRegistrationStep, RegistrationStep } from '~/features/accounts/core/data/Registration.type'
 import type { RegistrationError } from '~/features/accounts/core/data/RegistrationError.type'
-import { register } from '~/features/accounts/shell/legacy/register.adapter'
+import { confirm, requestCode } from '~/features/accounts/shell/legacy/registration.adapter'
 
-const registration: Ref<Registration> = ref({
-  username: '',
-  password: '',
-  password_confirmation: '',
-  email: '',
-})
-
+const current: Ref<RegistrationStep> = ref({ step: 'email' })
 const errors: Ref<RegistrationError[]> = ref([])
-
 const loading: Ref<boolean> = ref(false)
 
-const registered: Ref<boolean> = ref(false)
+const email = ref('')
+const code = ref('')
+const profile = ref({ username: '', password: '', password_confirmation: '' })
 
-function submitRegistration(_$event: Event) {
+const apply = (next: NextRegistrationStep) => {
+  current.value = next.step
+  errors.value = next.errors
+}
+
+const submitting = (action: Promise<NextRegistrationStep>) => {
   loading.value = true
-  register(registration.value)
-    .then(err => {
-      errors.value = err.ok ? [] : err.error()
-      registered.value = err.ok
-    })
-    .finally(() => loading.value = false)
+  return action.then(apply).finally(() => loading.value = false)
+}
+
+const submitEmail = () => submitting(requestCode(email.value))
+
+const submitCode = (confirmedEmail: string) => submitting(confirm(confirmedEmail, code.value))
+
+const resendCode = (confirmedEmail: string) => {
+  code.value = ''
+  return submitting(requestCode(confirmedEmail))
+}
+
+const changeEmail = () => {
+  code.value = ''
+  apply({ step: { step: 'email' }, errors: [] })
 }
 </script>
