@@ -42,7 +42,7 @@
           <v-btn variant="text" :disabled="loading" @click="changeEmail">{{ $t('register.buttons.changeEmail') }}</v-btn>
         </v-form>
 
-        <v-form v-else @submit.prevent>
+        <v-form v-else @submit.prevent="submitProfile(current.completionToken, profile)">
           <v-text-field
             :label="$t('register.labels.username')"
             :hint="$t('register.hints.username')"
@@ -70,7 +70,7 @@
             v-model="profile.password_confirmation"
             class="mb-3"
           />
-          <v-btn color="primary" type="submit" disabled>{{ $t('register.button') }}</v-btn>
+          <v-btn color="primary" type="submit" :loading="loading">{{ $t('register.button') }}</v-btn>
         </v-form>
       </v-col>
     </v-row>
@@ -81,9 +81,12 @@
 import type { NextRegistrationStep, RegistrationStep } from '~/features/accounts/core/data/Registration.type'
 import type { RegistrationError } from '~/features/accounts/core/data/RegistrationError.type'
 import { confirm, requestCode } from '~/features/accounts/shell/legacy/registration.adapter'
+import type { CompletionError } from '~/features/sessions/core/data/CompletionError.type'
+import type { Profile } from '~/features/sessions/core/data/Profile.type'
+import { complete } from '~/features/sessions/shell/legacy/completion.adapter'
 
 const current: Ref<RegistrationStep> = ref({ step: 'email' })
-const errors: Ref<RegistrationError[]> = ref([])
+const errors: Ref<(RegistrationError | CompletionError)[]> = ref([])
 const loading: Ref<boolean> = ref(false)
 
 const email = ref('')
@@ -112,5 +115,21 @@ const resendCode = (confirmedEmail: string) => {
 const changeEmail = () => {
   code.value = ''
   apply({ step: { step: 'email' }, errors: [] })
+}
+
+const isExpired = (error: CompletionError) => error.field === 'form' && error.reason === 'expired'
+
+const submitProfile = async (completionToken: string, submitted: Profile) => {
+  loading.value = true
+  try {
+    const failures = await complete(completionToken, submitted)
+    if (failures.some(isExpired)) {
+      code.value = ''
+      current.value = { step: 'email' }
+    }
+    errors.value = failures
+  } finally {
+    loading.value = false
+  }
 }
 </script>
