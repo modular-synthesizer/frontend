@@ -73,16 +73,24 @@
     "unlink": "Delete all links"
   },
   "errors": {
+    "code": {
+      "exhausted": "You have made too many failed attempts.",
+      "expired": "This confirmation code has expired.",
+      "invalid": "This confirmation code is invalid.",
+      "required": "The confirmation code is required."
+    },
     "email": {
       "format": "Your email address is in a wrong format",
-      "required": "You must give a valid email address",
-      "uniq": "This email address is already used"
+      "required": "You must give a valid email address"
     },
     "form": {
+      "expired": "Your registration has expired, please try again with your email address",
       "invalid": "Your credentials seem incorrect",
+      "mailer": "The mail sending service seems to be unavailable",
       "unknown": "Unknown error, please contact the site's administrator."
     },
     "password": {
+      "length": "The password must be between 15 and 128 characters",
       "required": "The password is mandatory"
     },
     "password_confirmation": {
@@ -90,11 +98,9 @@
       "confirmation": "The confirmation doesn't match the password"
     },
     "username": {
-      "forbidden": "The given credentials are incorrect",
-      "minsize": "Your username must be at least six characters",
+      "format": "The username must be between 3 and 32 characters long, using only unaccented letters, digits, hyphens and underscores.",
       "required": "You must give a username",
-      "uniq": "This username is already used",
-      "unknown": "This username is unknown"
+      "taken": "This username is already taken"
     }
   },
   "homepage": {
@@ -303,26 +309,38 @@
   },
   "register": {
     "button": "Register",
+    "buttons": {
+      "changeEmail": "Change email address",
+      "confirm": "Confirm",
+      "requestCode": "Request code",
+      "resendCode": "Resend code"
+    },
     "errors": "Errors encountered during submission",
     "hints": {
       "email": "Enter a valid email address",
-      "password": "Enter a password. The more characters, and the more different ones you put, the most secure it will be",
+      "password": "Enter a password of at least 15 characters",
       "password_confirmation": "Enter your password anew",
-      "username": "Enter a username with at least six characters"
+      "username": "Enter a username of 3 to 32 characters: letters, digits, hyphens and underscores"
     },
     "labels": {
+      "code": "Confirmation code",
       "email": "Email address",
       "password": "Password",
       "password_confirmation": "Password confirmation",
       "username": "Username"
     },
     "messages": {
-      "success": "Your account has been successfully created, you can now log in"
+      "codeSent": "A confirmation code has been sent to {email}"
     },
     "placeholders": {
       "email": "my.email[at]provider.com",
       "password": "Password",
       "username": "Username"
+    },
+    "steps": {
+      "code": "Confirm the email address",
+      "email": "Enter the email address",
+      "profile": "Complete my profile"
     },
     "title": "Registration"
   },

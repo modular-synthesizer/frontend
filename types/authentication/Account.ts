@@ -19,5 +19,3 @@ export type Account = UnauthenticatedAccount & HasPassword & {
   // Supposed to be the same value than password, used to detect typos when registering.
   password_confirmation: string;
 }
-
-export type LoginAttempt = HasUsername & HasPassword;
