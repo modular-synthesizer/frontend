@@ -24,7 +24,7 @@ export default defineNuxtConfig({
     public: {
       api_uri: process.env.API_URL || "https://synple.app/api",
       processors_url: process.env.PROCESSORS_URL || "https://localhost:9080",
-      identity_url: process.env.IDENTITY_URL || "https://identity.synple.app/"
+      identity_url: process.env.IDENTITY_URL || "https://identity.synple.app"
     }
   },
   nitro: {
