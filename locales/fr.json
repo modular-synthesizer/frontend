@@ -73,15 +73,24 @@
     "unlink": "Supprimer tous les liens"
   },
   "errors": {
+    "code": {
+      "exhausted": "Vous avez fait trop de tentatives avec ce code de confirmation",
+      "expired": "Le code de confirmation est expiré",
+      "invalid": "Le code de confirmation que vous avez fourni est incorrect",
+      "required": "Vous devez donner un code de confirmation"
+    },
     "email": {
       "format": "Votre adresse email n'est pas dans un format correct",
-      "required": "Vous devez indiquer une adresse email valide",
-      "uniq": "Cette adresse email est déjà utilisée"
+      "required": "Vous devez indiquer une adresse email valide"
     },
     "form": {
+      "expired": "Votre inscription a expiré, veuillez recommencer avec votre adresse email",
+      "invalid": "Vos identifiants semblent incorrects",
+      "mailer": "Le service d'envoi de mail semble indisponible",
       "unknown": "Erreur inconnue, veuillez contacter l'administrateur du site."
     },
     "password": {
+      "length": "Le mot de passe doit faire entre 15 et 128 caractères",
       "required": "Le mot de passe est obligatoire"
     },
     "password_confirmation": {
@@ -89,11 +98,9 @@
       "confirmation": "La confirmation ne correspond pas au mot de passe"
     },
     "username": {
-      "forbidden": "Les identifiants fournis sont incorrects",
-      "minsize": "Votre nom d'utilisateur doit faire six caractères ou plus",
+      "format": "Le nom d'utilisateur doit faire entre 3 et 32 caractères, et ne contenir que des lettres sans accent, des chiffres, des tirets et des tirets bas.",
       "required": "Vous devez donner un nom d'utilisateur",
-      "uniq": "Ce nom d'utilisateur est déjà utilisé",
-      "unknown": "Ce nom d'utilisateur est inconnu"
+      "taken": "Ce nom d'utilisateur est déjà pris"
     }
   },
   "homepage": {
@@ -131,7 +138,7 @@
     "button": "Se connecter",
     "hints": {
       "password": "Entrez votre mot de passe",
-      "username": "Entrez votre nom d'utilisateur en respectant la casse"
+      "email": "Entrez votre adresse email"
     },
     "title": "Connexion"
   },
@@ -302,26 +309,38 @@
   },
   "register": {
     "button": "S'inscrire",
+    "buttons": {
+      "changeEmail": "Changer l'adresse email",
+      "confirm": "Confirmer",
+      "requestCode": "Envoyer le code",
+      "resendCode": "Renvoyer le code"
+    },
     "errors": "Erreurs dans le formulaire",
     "hints": {
       "email": "Entrez une adresse email valide",
-      "password": "Entrez un mot de passe, plus vous entrerez un nombre et une variété importante de caractère, plus il sera sécurisé",
+      "password": "Entrez un mot de passe d'au moins 15 caractères",
       "password_confirmation": "Entrez une seconde fois votre mot de passe pour éviter les fautes de frappe",
-      "username": "Entrez un nom d'utilisateur contenant au moins six caractères"
+      "username": "Entrez un nom d'utilisateur de 3 à 32 caractères : lettres, chiffres, tirets et tirets bas"
     },
     "labels": {
+      "code": "Code de confirmation",
       "email": "Adresse email",
       "password": "Mot de passe",
       "password_confirmation": "Confirmation du mot de passe",
       "username": "Nom d'utilisateur"
     },
     "messages": {
-      "success": "Votre compte a été créé avec succès, vous pouvez dès à présent vous connecter avec vos identifiants"
+      "codeSent": "Un code de confirmation a été envoyé à {email}"
     },
     "placeholders": {
       "email": "mon.email[at]fournisseur.fr",
       "password": "Mot de passe",
       "username": "Nom d'utilisateur"
+    },
+    "steps": {
+      "code": "Confirmer mon adresse email",
+      "email": "Entrez mon adresse email",
+      "profile": "Compléter mon profil"
     },
     "title": "Inscription"
   },

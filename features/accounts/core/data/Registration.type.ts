@@ -1,12 +1,13 @@
-/**
- * A registration attempt with all fields provided by the user. This might not be
- * a valid registration, as it does not assess value formats for example.
- * 
- * @author Vincent Courtois <courtois.vincent@outlook.com>
- */
-export type Registration = {
-  username: string,
-  email: string,
-  password: string,
-  password_confirmation: string
+import type { RegistrationError } from "./RegistrationError.type"
+
+export type RegistrationStep =
+  | { step: "email" }
+  | { step: "code", email: string }
+  | { step: "profile", email: string, completionToken: string, expiresAt: number }
+
+export type Confirmation = {
+  completionToken: string
+  expiresAt: number
 }
+
+export type NextRegistrationStep = { step: RegistrationStep, errors: RegistrationError[] }

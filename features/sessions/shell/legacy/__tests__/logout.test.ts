@@ -1,6 +1,13 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import type { SessionsEffect } from "../../../core/data/Effect.type"
-import { makeLogout } from "../logout.adapter"
+import { logoutAdapter, makeLogout } from "../logout.adapter"
+import { runEffect } from "../../effect"
+
+vi.mock("../../effect", () => ({ runEffect: vi.fn(async () => {}) }))
+vi.mock("../../../../../composables/useAccessToken", () => ({
+  useAccessToken: () => ({ fresh: async () => "access.token", renew: async () => true }),
+}))
+vi.stubGlobal("useSession", () => ({ token: "stale.token", refreshToken: "refresh.token" }))
 
 const createRun = (failOn?: SessionsEffect["type"]) => {
   const journal: string[] = []
@@ -18,7 +25,7 @@ const createRun = (failOn?: SessionsEffect["type"]) => {
 describe("makeLogout", () => {
   it("runs the deletion, clear and navigation effects one after the other", async () => {
     const { run, journal } = createRun()
-    await makeLogout(() => "test.token", run)()
+    await makeLogout(async () => "test.token", run)()
 
     expect(journal).toEqual([
       "start:sessions.session.delete",
@@ -32,7 +39,7 @@ describe("makeLogout", () => {
   it("reads the token when called, not when created", async () => {
     const { run, effects } = createRun()
     let token = "a"
-    const logout = makeLogout(() => token, run)
+    const logout = makeLogout(async () => token, run)
     token = "b"
     await logout()
 
@@ -40,7 +47,7 @@ describe("makeLogout", () => {
   })
   it("only clears and navigates with an empty token", async () => {
     const { run, journal } = createRun()
-    await makeLogout(() => "", run)()
+    await makeLogout(async () => "", run)()
 
     expect(journal).toEqual([
       "start:sessions.session.clear",
@@ -51,9 +58,14 @@ describe("makeLogout", () => {
   })
   it("lets the rejection of an effect go through and stops the following ones", async () => {
     const { run, journal } = createRun("sessions.session.delete")
-    const logout = makeLogout(() => "test.token", run)
+    const logout = makeLogout(async () => "test.token", run)
 
     await expect(logout()).rejects.toThrow("boom")
     expect(journal).toEqual([ "start:sessions.session.delete" ])
+  })
+  it("deletes the session with the fresh access token", async () => {
+    await logoutAdapter()
+
+    expect(vi.mocked(runEffect).mock.calls[0]?.[0]).toEqual({ type: "sessions.session.delete", token: "access.token" })
   })
 })

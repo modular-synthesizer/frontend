@@ -1,5 +1,7 @@
 import axios from "axios";
 import { useTab } from "./usetab";
+import { buildHeaders } from "~/features/shared/http/axios.http";
+import { useAccessToken } from "./useAccessToken";
 
 type HttpMethod = 'get'|'post'|'put'|'delete';
 
@@ -35,17 +37,18 @@ export async function api_put(uri: string, payload: any = {}): Promise<any> {
  */
 function createPayload(rawPayload: Record<string, any>) {
   return {
-    ...rawPayload, auth_token: useSession().token, tab_id: useTab().id
+    ...rawPayload, tab_id: useTab().id
   }
 }
 
 export async function make_request(method: HttpMethod, url: string, payload: any = {}): Promise<any> {
   try {
-    return (await axios.request({ method, url, ...payload })).data;
+    const headers = buildHeaders(await useAccessToken().fresh())
+    return (await axios.request({ method, url, ...payload, headers })).data;
   }
   catch (exception: any) {
     const { key, message } = exception.response.data;
-    if (key === 'auth_token') return useSession().reset()
+    if (key === 'authorization' && exception.response.status === 401) return useSession().reset()
     throw createError({
       statusCode: exception.response.status,
       statusMessage: `${key}.${message}`,

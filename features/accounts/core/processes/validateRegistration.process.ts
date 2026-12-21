@@ -1,24 +1,20 @@
 import { ko, ok, type Result } from "../../../shared/results/result"
-import { USERNAME_MIN_LENGTH } from "../../../shared/data/Constants"
-import { EMAIL_FORMAT } from "../data/Constants"
-import type { Registration } from "../data/Registration.type"
+import { EMAIL_FORMAT } from "../../../shared/data/Constants"
 import type { RegistrationError } from "../data/RegistrationError.type"
 
-export type ValidateRegistrationFct = (registration: Registration) => Result<Registration, RegistrationError[]>
+export type ValidateEmailFct = (rawEmail: string) => Result<string, RegistrationError[]>
 
-export const validateRegistration: ValidateRegistrationFct = ({ username, email, password, password_confirmation }) => {
+export const validateEmail: ValidateEmailFct = rawEmail => {
+  const email = rawEmail.trim()
   const errors: RegistrationError[] = []
-
-  if (username === "") errors.push({ field: "username", reason: "required" })
-  else if (username.length < USERNAME_MIN_LENGTH) errors.push({ field: "username", reason: "minsize" })
-
   if (email === "") errors.push({ field: "email", reason: "required" })
   else if (!EMAIL_FORMAT.test(email)) errors.push({ field: "email", reason: "format" })
+  return errors.length ? ko(errors) : ok(email)
+}
 
-  if (password === "") errors.push({ field: "password", reason: "required" })
+export type ValidateCodeFct = (code: string) => Result<string, RegistrationError[]>
 
-  if (password_confirmation === "") errors.push({ field: "password_confirmation", reason: "required" })
-  else if (password_confirmation !== password) errors.push({ field: "password_confirmation", reason: "confirmation" })
-
-  return errors.length ? ko(errors) : ok({ username, password, email, password_confirmation })
+export const validateCode: ValidateCodeFct = code => {
+  if (code === "") return ko([ { field: "code", reason: "required" } ])
+  return ok(code)
 }
