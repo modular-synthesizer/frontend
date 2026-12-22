@@ -14,6 +14,10 @@ describe("guardRoute", () => {
   it("does not redirect the user if they try to reach the registration page while anonymous", () => {
     expect(guardRoute("register", false)).toEqual(null)
   })
+  it("returns the home page for the password reset only while logged in", () => {
+    expect(guardRoute("password-reset", true)).toEqual("/")
+    expect(guardRoute("password-reset", false)).toEqual(null)
+  })
   it("returns the home page if trying to reach it while logged in", () => {
     expect(guardRoute("index", true)).toEqual(null)
   })

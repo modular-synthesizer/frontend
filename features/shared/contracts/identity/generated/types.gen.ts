@@ -480,6 +480,84 @@ export type RevokeSessionsResponses = {
 
 export type RevokeSessionsResponse = RevokeSessionsResponses[keyof RevokeSessionsResponses];
 
+export type RequestPasswordResetData = {
+    body: {
+        email: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/password-resets';
+};
+
+export type RequestPasswordResetErrors = {
+    /**
+     * `request/invalid`
+     */
+    400: Problem & {
+        code?: 'request/invalid';
+    };
+    /**
+     * `internal/error`: an unexpected failure, logged.
+     */
+    500: Problem & {
+        code?: 'internal/error';
+    };
+    /**
+     * `mailer/unavailable`: nothing was saved, retry.
+     */
+    503: Problem & {
+        code?: 'mailer/unavailable';
+    };
+};
+
+export type RequestPasswordResetError = RequestPasswordResetErrors[keyof RequestPasswordResetErrors];
+
+export type RequestPasswordResetResponses = {
+    /**
+     * Always, whether the email has an account or not.
+     */
+    204: void;
+};
+
+export type RequestPasswordResetResponse = RequestPasswordResetResponses[keyof RequestPasswordResetResponses];
+
+export type CompletePasswordResetData = {
+    body: {
+        email: string;
+        /**
+         * As shown in the mail (`XXXX-XXXX`); case and dashes do not matter.
+         */
+        code: string;
+        password: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/password-resets/completion';
+};
+
+export type CompletePasswordResetErrors = {
+    /**
+     * `request/invalid`, `password-reset/invalid-code`, `password-reset/code-expired`, `password-reset/code-exhausted`
+     */
+    400: Problem & {
+        code?: 'request/invalid' | 'password-reset/invalid-code' | 'password-reset/code-expired' | 'password-reset/code-exhausted';
+    };
+    /**
+     * `internal/error`: an unexpected failure, logged.
+     */
+    500: Problem & {
+        code?: 'internal/error';
+    };
+};
+
+export type CompletePasswordResetError = CompletePasswordResetErrors[keyof CompletePasswordResetErrors];
+
+export type CompletePasswordResetResponses = {
+    201: Session;
+};
+
+export type CompletePasswordResetResponse = CompletePasswordResetResponses[keyof CompletePasswordResetResponses];
+
 export type GetMyAccountData = {
     body?: never;
     path?: never;

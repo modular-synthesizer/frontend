@@ -155,6 +155,23 @@ export const zRevokeSessionsPath = z.object({
  */
 export const zRevokeSessionsResponse = z.void();
 
+export const zRequestPasswordResetBody = z.object({
+    email: z.email()
+});
+
+/**
+ * Always, whether the email has an account or not.
+ */
+export const zRequestPasswordResetResponse = z.void();
+
+export const zCompletePasswordResetBody = z.object({
+    email: z.email(),
+    code: z.string().min(1).max(32),
+    password: z.string().min(15).max(128)
+});
+
+export const zCompletePasswordResetResponse = zSession;
+
 export const zGetMyAccountResponse = zAccountDetails;
 
 export const zUpdateMyProfileBody = z.object({

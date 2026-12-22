@@ -74,10 +74,10 @@
   },
   "errors": {
     "code": {
-      "exhausted": "You have made too many failed attempts.",
-      "expired": "This confirmation code has expired.",
-      "invalid": "This confirmation code is invalid.",
-      "required": "The confirmation code is required."
+      "exhausted": "You have made too many attempts with this code, please request a new one.",
+      "expired": "This code has expired, please request a new one.",
+      "invalid": "This code is incorrect.",
+      "required": "You must give the code received by email."
     },
     "email": {
       "format": "Your email address is in a wrong format",
@@ -136,6 +136,7 @@
   },
   "login": {
     "button": "Log in",
+    "forgotPassword": "Forgot your password?",
     "hints": {
       "password": "Enter your password",
       "email": "Enter your email address"
@@ -306,6 +307,32 @@
       "required": "Mandatory field",
       "unknown": "Invalid target"
     }
+  },
+  "passwordReset": {
+    "buttons": {
+      "changeEmail": "Change email",
+      "confirm": "Confirm",
+      "requestCode": "Get a code",
+      "resendCode": "Resend code"
+    },
+    "errors": "Errors encountered during submission",
+    "hints": {
+      "password": "Enter a password of at least 15 characters"
+    },
+    "labels": {
+      "code": "Reset code",
+      "email": "Email address",
+      "password": "New password",
+      "password_confirmation": "New password confirmation"
+    },
+    "messages": {
+      "codeSent": "If an account uses {email}, a reset code has just been sent to it, valid for 15 minutes. If you do not receive it, wait a minute before requesting another one."
+    },
+    "steps": {
+      "code": "Choose a new password",
+      "email": "Enter my email address"
+    },
+    "title": "Forgotten password"
   },
   "register": {
     "button": "Register",
