@@ -1,5 +1,5 @@
 // Routes that you can ONLY reach when NOT logged in the application.
-export const ANONYMOUS_ROUTES: readonly string[] = [ "login", "register" ]
+export const ANONYMOUS_ROUTES: readonly string[] = [ "login", "register", "password-reset" ]
 // Routes that can be both reached while logged in or not logged in.
 export const PUBLIC_ROUTES: readonly string[] = [ "index" ]
 

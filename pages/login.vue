@@ -35,6 +35,9 @@
             <v-icon v-else>mdi-check</v-icon>
           </v-btn>
         </v-form>
+        <div class="mt-5">
+          <nuxt-link to="/password-reset">{{ $t('login.forgotPassword') }}</nuxt-link>
+        </div>
       </v-col>
     </v-row>
   </v-container>

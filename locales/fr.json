@@ -74,10 +74,10 @@
   },
   "errors": {
     "code": {
-      "exhausted": "Vous avez fait trop de tentatives avec ce code de confirmation",
-      "expired": "Le code de confirmation est expiré",
-      "invalid": "Le code de confirmation que vous avez fourni est incorrect",
-      "required": "Vous devez donner un code de confirmation"
+      "exhausted": "Vous avez fait trop de tentatives avec ce code, demandez-en un nouveau",
+      "expired": "Ce code a expiré, demandez-en un nouveau",
+      "invalid": "Ce code est incorrect",
+      "required": "Vous devez donner le code reçu par email"
     },
     "email": {
       "format": "Votre adresse email n'est pas dans un format correct",
@@ -136,6 +136,7 @@
   },
   "login": {
     "button": "Se connecter",
+    "forgotPassword": "Mot de passe oublié ?",
     "hints": {
       "password": "Entrez votre mot de passe",
       "email": "Entrez votre adresse email"
@@ -306,6 +307,32 @@
       "required": "Champs obligatoire",
       "unknown": "Cible invalide"
     }
+  },
+  "passwordReset": {
+    "buttons": {
+      "changeEmail": "Changer d'email",
+      "confirm": "Valider",
+      "requestCode": "Recevoir un code",
+      "resendCode": "Renvoyer le code"
+    },
+    "errors": "Erreurs dans le formulaire",
+    "hints": {
+      "password": "Entrez un mot de passe d'au moins 15 caractères"
+    },
+    "labels": {
+      "code": "Code de réinitialisation",
+      "email": "Adresse email",
+      "password": "Nouveau mot de passe",
+      "password_confirmation": "Confirmation du nouveau mot de passe"
+    },
+    "messages": {
+      "codeSent": "Si un compte utilise {email}, un code de réinitialisation vient de lui être envoyé, valable 15 minutes. Si vous ne le recevez pas, attendez une minute avant d'en redemander un."
+    },
+    "steps": {
+      "code": "Choisir un nouveau mot de passe",
+      "email": "Entrer mon adresse email"
+    },
+    "title": "Mot de passe oublié"
   },
   "register": {
     "button": "S'inscrire",
