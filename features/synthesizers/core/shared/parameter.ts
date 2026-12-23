@@ -3,7 +3,7 @@ import { assertNever } from "../../../shared/facts";
 import type { Parameter, ParameterChange, ParameterDragChange, ParameterMidiChange, ParameterWheelChange } from "../data/Parameter.type";
 import { PIXELS_PER_UNIT, SHIFT_RATIO_UPGRADE } from "./Constants";
 
-export type ClampValueFct = (parameter: Parameter, value: number) => number
+export type ClampValueFct = (parameter: Pick<Parameter, "minimum" | "maximum">, value: number) => number
 
 export const clampValue: ClampValueFct = (parameter, value) =>
   Math.min(Math.max(parameter.minimum, value), parameter.maximum)
