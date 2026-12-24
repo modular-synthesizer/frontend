@@ -1,6 +1,6 @@
 import type { InnerLink } from '~~/types/blueprints/InnerLink';
 import type { ChannelNodes } from '~/types/modules/Channel';
-import { extractAudioParam } from '~/utils/functions/parameters';
+import { extractAudioParam } from '~/features/synthesizers/shell/audio/param.audio'
 
 class InnerLinksFactory {
     /**
