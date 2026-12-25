@@ -5,19 +5,19 @@ import { receiveResource } from "../receiveResource.process";
 import type { LoadingState } from "../../data/Loading.type";
 
 describe("receiveResource", () => {
-  const state: LoadingState = { synthesizer: "loading", modules: "loading", cables: "loading", generators: "loading" }
+  const state: LoadingState = { synthesizer: "loading", modules: "loading", cables: "loading", processors: "loading" }
   const frozenState = deepFreeze(state)
 
   it("returns the resource as loaded if the response is ok", () => {
-    const result = receiveResource(frozenState, "generators", deepFreeze(ok(undefined)))
+    const result = receiveResource(frozenState, "processors", deepFreeze(ok(undefined)))
     expect(result).toEqual({
-      synthesizer: "loading", modules: "loading", cables: "loading", generators: "loaded"
+      synthesizer: "loading", modules: "loading", cables: "loading", processors: "loaded"
     })
     expect(result).not.toBe(frozenState)
   })
   it("returns the response as failed if the response is failed", () => {
     expect(receiveResource(frozenState, "modules", deepFreeze(ko({ status: 500 })))).toEqual({
-      synthesizer: "loading", modules: "failed", cables: "loading", generators: "loading"
+      synthesizer: "loading", modules: "failed", cables: "loading", processors: "loading"
     })
   })
 })
