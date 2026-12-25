@@ -5,7 +5,7 @@ import type { InstantiateModuleFct } from "~/features/synthesizers/shell/legacy/
 
 export function deleteModule(module: AudioModule) {
   module.deleted = true;
-  repositories.modules.delete(module.id, useSession().token);
+  repositories.modules.delete(module.id);
 }
 
 /**
