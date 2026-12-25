@@ -2,6 +2,7 @@ import { clamp } from "lodash";
 import type { Channel } from "~/types/modules/Channel";
 import type { Parameter } from "~/types/modules/Parameter";
 import type { Parameters, AudioModule } from "~/types/modules/AudioModule";
+import { extractAudioParam } from "../../features/synthesizers/shell/audio/param.audio"
 
 /**
  * Sets a new value in a parameter, and its corresponding Web Audio API AudioParam object.
@@ -22,12 +23,6 @@ export function setValue(param: Parameter, value: number): void {
       }
     })
   })
-}
-
-export function extractAudioParam(node: AudioNode, field: string): AudioParam|undefined {
-  if (node instanceof AudioWorkletNode) return node?.parameters.get(field);
-  if (node === undefined) return;
-  return node[field as keyof AudioNode] as unknown as AudioParam;
 }
 
 export function initParameters(module: AudioModule, parameters: Array<Parameter>): Parameters {

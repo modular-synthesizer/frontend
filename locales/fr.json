@@ -399,8 +399,8 @@
     "loader": {
       "cables": "Branchement des cables",
       "failed": "Impossible de charger ce synthétiseur.",
-      "generators": "Chargement des générateurs de son",
       "modules": "Instanciation des modules sonores",
+      "processors": "Chargement des processeurs audio",
       "synthesizer": "Récupération des informations du synthétiseur"
     }
   },

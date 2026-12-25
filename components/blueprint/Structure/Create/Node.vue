@@ -8,9 +8,7 @@
             <v-card-text>
               <v-text-field v-model="node.name" label="Nom du noeud" variant="outlined" class="mb-4" />
               <v-select
-                :items="generators"
-                item-title="name"
-                item-value="name"
+                :items="GENERATOR_NAMES"
                 v-model="node.generator"
                 label="générateur"
                 variant="outlined"
@@ -28,19 +26,17 @@
 </template>
 
 <script setup lang="ts">
-import { clone, sortBy } from 'lodash';
-import type { Generator } from '~/types/Generator';
+import { clone } from 'lodash';
 import type { InnerNode } from '~~/types/blueprints/InnerNode';
-import { repositories } from '~~/lib/repositories';
+import { GENERATOR_NAMES } from '~/features/shared/data/GeneratorName.type'
 
 const emit = defineEmits<{ created: [ node: InnerNode]}>();
 
-const generators: Generator[] = sortBy(await repositories.generators.list(useSession().token), "name");
 const node: Ref<InnerNode> = ref(createEmptyNode());
 function createEmptyNode(): InnerNode {
   return {
     name: '',
-    generator: generators[0]?.name ?? "",
+    generator: GENERATOR_NAMES[0] ?? "",
     x: 0,
     y: 0,
     id: '',

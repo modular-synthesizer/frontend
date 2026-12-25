@@ -5,7 +5,7 @@ export const INITIAL_LOADING: LoadingState = {
   synthesizer: "loading",
   modules: "loading",
   cables: "loading",
-  generators: "loading",
+  processors: "loading",
 }
 
 export type LoadingStatusFct = (state: LoadingState) => ListStatus

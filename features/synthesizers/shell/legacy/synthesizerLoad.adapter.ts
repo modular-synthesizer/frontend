@@ -10,17 +10,14 @@ import { receiveModules } from "../../core/processes/receiveModules.process"
 import { receiveResource } from "../../core/processes/receiveResource.process"
 import { INITIAL_LOADING, loadingStatus } from "../../shared/Loading"
 import type { GetSynthesizerFct } from "../api/getSynthesizer.http"
-import type { ListGeneratorsFct } from "../api/listGenerators.http"
 import type { ListModulesFct } from "../api/listModules.http"
-import type { ApiGenerator } from "../dto/ApiGenerator.dto"
-import type { ApiModule } from "../dto/ApiModule.dto"
+import type { InstantiateModuleFct } from "./instantiate.adapter"
 
 export type LoadTarget = {
   loading: { value: LoadingState }
   status: { value: ListStatus }
   synthesizer: { value: Synthesizer }
   modules: { value: AudioModule[] }
-  generators: { value: ApiGenerator[] }
 }
 
 export type LinksSource = {
@@ -28,19 +25,23 @@ export type LinksSource = {
   plug: (links: readonly unknown[]) => Promise<void>
 }
 
-export type InstantiateFct = (module: ApiModule, generators: readonly ApiGenerator[]) => Promise<AudioModule>
+export type LoadProcessorsPort = () => Promise<Result<void, HttpError>>
 
-export type LoadSynthesizerAdapterFct = (id: ObjectId, target: LoadTarget, links: LinksSource) => Promise<void>
+export type LoadSynthesizerAdapterFct = (
+  id: ObjectId,
+  target: LoadTarget,
+  instantiate: InstantiateModuleFct,
+  links: LinksSource,
+) => Promise<void>
 
 export type LoadSynthesizerFactory = (
   getSynthesizer: GetSynthesizerFct,
-  listGenerators: ListGeneratorsFct,
+  loadProcessors: LoadProcessorsPort,
   listModules: ListModulesFct,
-  instantiate: InstantiateFct,
 ) => LoadSynthesizerAdapterFct
 
-export const makeLoadSynthesizer: LoadSynthesizerFactory = (getSynthesizer, listGenerators, listModules, instantiate) =>
-  async (id, target, links) => {
+export const makeLoadSynthesizer: LoadSynthesizerFactory = (getSynthesizer, loadProcessors, listModules) =>
+  async (id, target, instantiate, links) => {
     const setLoading = (loading: LoadingState): void => {
       target.loading.value = loading
       target.status.value = loadingStatus(loading)
@@ -53,12 +54,12 @@ export const makeLoadSynthesizer: LoadSynthesizerFactory = (getSynthesizer, list
     }
 
     const loadModules = async (pendingLinks: Promise<Result<unknown[], HttpError>>): Promise<void> => {
-      const [ generators, modules ] = await Promise.all([ listGenerators(), listModules(id) ])
-      const received = receiveModules(target.loading.value, modules, generators)
+      const [ processors, modules ] = await Promise.all([ loadProcessors(), listModules(id) ])
+      const received = receiveModules(target.loading.value, modules, processors)
       setLoading(received.loading)
       if (received.instantiate) {
-        target.generators.value = generators.or([])
-        target.modules.value = await Promise.all(modules.or([]).map(module => instantiate(module, target.generators.value)))
+        const instances = await Promise.all(modules.or([]).map(module => instantiate(module)))
+        target.modules.value = instances.flatMap(instance => instance.ok ? [ instance.orNull() ] : [])
         setLoading(receiveResource(target.loading.value, "modules", modules))
       }
       const response = await pendingLinks

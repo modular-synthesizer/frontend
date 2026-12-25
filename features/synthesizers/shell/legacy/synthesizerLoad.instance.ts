@@ -1,7 +1,9 @@
-import { createModule } from "~/utils/factories/modules"
+import { loadProcessors } from "../audio/processors.audio"
 import { getSynthesizer } from "../api/getSynthesizer.http"
-import { listGenerators } from "../api/listGenerators.http"
 import { listModules } from "../api/listModules.http"
-import { makeLoadSynthesizer } from "./synthesizerLoad.adapter"
+import { makeLoadSynthesizer, type LoadProcessorsPort } from "./synthesizerLoad.adapter"
 
-export const loadSynthesizerAdapter = makeLoadSynthesizer(getSynthesizer, listGenerators, listModules, createModule)
+const loadPageProcessors: LoadProcessorsPort = () =>
+  loadProcessors(useAudio().context, useRuntimeConfig().public.processors_url)
+
+export const loadSynthesizerAdapter = makeLoadSynthesizer(getSynthesizer, loadPageProcessors, listModules)

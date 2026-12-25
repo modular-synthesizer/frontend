@@ -7,12 +7,12 @@ export type ReceivedModules = { loading: LoadingState, instantiate: boolean }
 export type ReceiveModulesFct = (
   state: LoadingState,
   modules: Result<unknown, HttpError>,
-  generators: Result<unknown, HttpError>,
+  processors: Result<unknown, HttpError>,
 ) => ReceivedModules
 
-export const receiveModules: ReceiveModulesFct = (state, modules, generators) => {
-  const instantiate = modules.ok && generators.ok
-  const withGenerators = receiveResource(state, "generators", generators)
-  const loading: LoadingState = instantiate ? withGenerators : { ...withGenerators, modules: "failed" }
+export const receiveModules: ReceiveModulesFct = (state, modules, processors) => {
+  const instantiate = modules.ok && processors.ok
+  const withProcessors = receiveResource(state, "processors", processors)
+  const loading: LoadingState = instantiate ? withProcessors : { ...withProcessors, modules: "failed" }
   return { loading, instantiate }
 }

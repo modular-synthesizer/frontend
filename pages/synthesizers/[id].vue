@@ -71,7 +71,7 @@ import type { LoadTarget } from '~/features/synthesizers/shell/legacy/synthesize
 import { INITIAL_LOADING } from '~/features/synthesizers/shared/Loading';
 import type { ListStatus } from "~/features/synthesizers/core/data/ListStatus.type";
 import type { LoadingState } from "~/features/synthesizers/core/data/Loading.type";
-import type { ApiGenerator } from "~/features/synthesizers/shell/dto/ApiGenerator.dto";
+import { openModulesSession } from "~/features/synthesizers/shell/legacy/modulesSession.instance";
 
 async function onDeleted(module: AudioModule) {
   await cablesAdapter.unplugModule(module)
@@ -80,13 +80,13 @@ async function onDeleted(module: AudioModule) {
 
 definePageMeta({ layout: false });
 
-await loadProcessors(useAudio().context);
-
 const hub = makeHub()
 
 provide(MIDI_HUB, hub)
 
 const midiLearn = useMidiLearn()
+
+const modulesSession = openModulesSession()
 
 let session: MidiSession | null = null
 let unlistenLearn = (): void => {}
@@ -101,6 +101,7 @@ onBeforeUnmount(() => {
   session = null
   unlistenLearn()
   midiLearn.reset()
+  modulesSession.dispose()
 })
 
 const id: string = useRoute().params.id as string;
@@ -115,24 +116,21 @@ const status = ref<ListStatus>("loading")
 
 const loading = ref<LoadingState>(INITIAL_LOADING)
 
-const generators = ref<ApiGenerator[]>([])
-
 const target: LoadTarget = {
   loading,
   synthesizer,
   status,
   modules,
-  generators,
 }
 
 const links = { fetch: () => listLinks(toObjectId(id)), plug: cablesAdapter.load }
 
-loadSynthesizerAdapter(toObjectId(id), target, links)
+loadSynthesizerAdapter(toObjectId(id), target, modulesSession.instantiate, links)
 
 provide(CABLES, cablesAdapter)
 
 async function createModule (payload: ModulePayload) {
-  await appendModule(modules, payload, target.generators.value);
+  await appendModule(modules, payload, modulesSession.instantiate);
 }
 
 const initialized: Ref<boolean> = ref(false);

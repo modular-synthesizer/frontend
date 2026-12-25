@@ -390,8 +390,8 @@
     "loader": {
       "cables": "Plugging cables",
       "failed": "This synthesizer could not be loaded.",
-      "generators": "Loading sound generators",
       "modules": "Instanciating modules",
+      "processors": "Loading audio processors",
       "synthesizer": "Fetching synthesizer informations"
     }
   },
