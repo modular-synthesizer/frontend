@@ -11,9 +11,10 @@ describe("makeRunEffect", () => {
 
   it("sends the effect's id and viewport to the synthesizer viewport route", async () => {
     const { requester: put, calls } = recorder(ok({}))
+    const { requester: del } = recorder(ok({}))
     const viewport = { position: { x: 0, y: 1 }, scale: 2.0 }
     const synthesizerEffect: SynthesizersEffect = { type: "synthesizers.viewport.save", id, viewport }
-    await expect(makeRunEffect(put)(synthesizerEffect)).resolves.toBeUndefined()
+    await expect(makeRunEffect({ put, del })(synthesizerEffect)).resolves.toBeUndefined()
 
     expect(calls).toEqual([
       { url: `/proxy/synthesizers/${id}`, body: { x: 0, y: 1, scale: 2.0 } }
@@ -21,8 +22,9 @@ describe("makeRunEffect", () => {
   })
   it("sends the effect's id and scale to the synthesizer scale update route", async () => {
     const { requester: put, calls } = recorder(ok({}))
+    const { requester: del } = recorder(ok({}))
     const synthesizerEffect: SynthesizersEffect = { type: "synthesizers.scale.save", id, scale: 2.0 }
-    await expect(makeRunEffect(put)(synthesizerEffect)).resolves.toBeUndefined()
+    await expect(makeRunEffect({ put, del })(synthesizerEffect)).resolves.toBeUndefined()
 
     expect(calls).toEqual([
       { url: `/proxy/synthesizers/${id}`, body: { scale: 2.0 } }
@@ -30,9 +32,10 @@ describe("makeRunEffect", () => {
   })
   it("sends the effect's id, moduleId, value and t to the parameter save route", async () => {
     const { requester: put, calls } = recorder(ok({}))
+    const { requester: del } = recorder(ok({}))
     const moduleId = toObjectId("module_id")
     const synthesizerEffect: SynthesizersEffect = { type: "synthesizers.parameter.save", id, moduleId, value: 10, t: 1234 }
-    await expect(makeRunEffect(put)(synthesizerEffect)).resolves.toBeUndefined()
+    await expect(makeRunEffect({ put, del })(synthesizerEffect)).resolves.toBeUndefined()
 
     expect(calls).toEqual([
       { url: `/proxy/parameters/${id}`, body: { module_id: moduleId, value: 10, t: 1234 } }
@@ -40,18 +43,29 @@ describe("makeRunEffect", () => {
   })
   it("sends the effect's id and placement to the module update route", async () => {
     const { requester: put, calls } = recorder(ok({}))
+    const { requester: del } = recorder(ok({}))
     const synthesizerEffect: SynthesizersEffect = { type: "synthesizers.module.save", id, placement: { rack: 0, slot: 10 } }
-    await expect(makeRunEffect(put)(synthesizerEffect)).resolves.toBeUndefined()
+    await expect(makeRunEffect({ put, del })(synthesizerEffect)).resolves.toBeUndefined()
 
     expect(calls).toEqual([
       { url: `/proxy/modules/${id}`, body: { rack: 0, slot: 10 } }
     ])
   })
+  it("sends only a DELETE request to the module route", async () => {
+    const { requester: put, calls: putCalls } = recorder(ok({}))
+    const { requester: del, calls: delCalls } = recorder(ok({}))
+    const synthesizerEffect: SynthesizersEffect = { type: "synthesizers.module.delete", id }
+    await expect(makeRunEffect({ put, del })(synthesizerEffect)).resolves.toBeUndefined()
+
+    expect(delCalls).toEqual([ { url: `/proxy/modules/${id}`, body: {} } ])
+    expect(putCalls).toEqual([])
+  })
   it("sends only one request if it fails, without retries", async () => {
     const { requester: put, calls } = recorder(ko({ status: 500 }))
+    const { requester: del } = recorder(ok({}))
     const viewport = { position: { x: 1, y: 2 }, scale: 3.0 }
     const synthesizerEffect: SynthesizersEffect = { type: "synthesizers.viewport.save", id, viewport }
-    await expect(makeRunEffect(put)(synthesizerEffect)).resolves.toBeUndefined()
+    await expect(makeRunEffect({ put, del })(synthesizerEffect)).resolves.toBeUndefined()
 
     expect(calls).toEqual([
       { url: `/proxy/synthesizers/${id}`, body: { x: 1, y: 2, scale: 3.0 } }
@@ -61,14 +75,16 @@ describe("makeRunEffect", () => {
     const viewport = { position: { x: 2, y: 3 }, scale: 4.0 }
     const synthesizerEffect: SynthesizersEffect = { type: "synthesizers.viewport.save", id, viewport }
     const put = async () => { throw new Error("test error") }
+    const { requester: del } = recorder(ok({}))
 
-    await expect(makeRunEffect(put)(synthesizerEffect)).rejects.toThrow("test error")
+    await expect(makeRunEffect({ put, del })(synthesizerEffect)).rejects.toThrow("test error")
   })
   it("does not handle an unknown effect type", async () => {
     const { requester: put, calls } = recorder(ok({}))
+    const { requester: del } = recorder(ok({}))
     const effect = { type: "unknown.type" } as unknown as SynthesizersEffect
 
-    await expect(makeRunEffect(put)(effect)).rejects.toThrow(JSON.stringify("unknown.type"))
+    await expect(makeRunEffect({ put, del })(effect)).rejects.toThrow(JSON.stringify("unknown.type"))
     expect(calls).toEqual([])
   })
 })

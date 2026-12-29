@@ -17,7 +17,7 @@ export const makeModulesSession: ModulesSessionFactory = (instantiateModule, rel
     // The session may have been disposed while the module was being created.
     if (disposed) {
       release(module)
-      return ko("module.failed")
+      return ko("session.disposed")
     }
     alive.push(module)
     return result
