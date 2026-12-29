@@ -52,9 +52,16 @@ export type HasRoomFct = (module: Footprint, modules: Footprint[]) => boolean
 export const hasRoom: HasRoomFct = (module, modules) =>
   !modules.some(other => overlaps(module, other))
 
+export type FirstFreeSlotFct = (obstacles: Footprint[], slots: number) => number
 
-export function firstFreeSlot(obstacles: Footprint[], slots: number) {
+export const firstFreeSlot: FirstFreeSlotFct = (obstacles, slots) => {
   let slot = 0;
   while(!hasRoom({ placement: { rack: 0, slot }, slots, id: toObjectId("") }, obstacles)) slot ++;
   return slot;
+}
+
+export type FirstFreePlacementFct = (obstacles: Footprint[], slots: number) => Placement
+
+export const firstFreePlacement: FirstFreePlacementFct = (obstacles, slots) => {
+  return { slot: firstFreeSlot(obstacles, slots), rack: 0 }
 }
