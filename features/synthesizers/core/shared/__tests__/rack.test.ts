@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { RACK_HEIGHT, SLOT_SIZE } from "../Constants"
-import { firstFreePlacement, firstFreeSlot, hasRoom, overlaps, placementsDiffer, toPlacement, toPosition } from "../rack"
+import { firstFreeSlot, hasRoom, overlaps, placementsDiffer, toPlacement, toPosition } from "../rack"
 import type { Footprint } from "../../data/Footprint.type"
 import { toObjectId } from "../../../../shared/data/ObjectId.type"
 
@@ -118,37 +118,5 @@ describe("firstFreeSlot", () => {
   it("returns the origin for a synthesizer with a non-colliding module", () => {
     const obstacles: Footprint[] = [ { id: toObjectId("test"), placement: { rack: 0, slot: 10 }, slots: 10 } ]
     expect(firstFreeSlot(obstacles, 5)).toEqual(0)
-  })
-})
-
-describe("firstFreePlacement", () => {
-  it("returns the first slot in an empty synthesizer", () => {
-    expect(firstFreePlacement([], 5)).toEqual({ rack: 0, slot: 0 })
-  })
-  it("correctly places a module after two modules with a narrow gap", () => {
-    const obstacles: Footprint[] = [
-      { id: toObjectId("test"), placement: { rack: 0, slot: 0 }, slots: 10 },
-      { id: toObjectId("test"), placement: { rack: 0, slot: 13 }, slots: 10 },
-    ]
-    expect(firstFreePlacement(obstacles, 5)).toEqual({ rack: 0, slot: 23 })
-  })
-  it("correctly places a module between two modules with a gap large enough", () => {
-    const obstacles: Footprint[] = [
-      { id: toObjectId("test"), placement: { rack: 0, slot: 0 }, slots: 10 },
-      { id: toObjectId("test"), placement: { rack: 0, slot: 15 }, slots: 10 },
-    ]
-    expect(firstFreePlacement(obstacles, 5)).toEqual({ rack: 0, slot: 10 })
-  })
-  it("returns the first slot found if the module cannot be placed at the start", () => {
-    const obstacles: Footprint[] = [ { id: toObjectId("test"), placement: { rack: 0, slot: 0 }, slots: 10 } ]
-    expect(firstFreePlacement(obstacles, 5)).toEqual({ rack: 0, slot: 10 })
-  })
-  it("returns the origin for a synthesizer with a non-colliding module", () => {
-    const obstacles: Footprint[] = [ { id: toObjectId("test"), placement: { rack: 0, slot: 10 }, slots: 10 } ]
-    expect(firstFreePlacement(obstacles, 5)).toEqual({ rack: 0, slot: 0 })
-  })
-  it("does not collide with a module on another rack", () => {
-    const obstacles: Footprint[] = [ { id: toObjectId("test"), placement: { rack: 1, slot: 0 }, slots: 10 } ]
-    expect(firstFreePlacement(obstacles, 5)).toEqual({ rack: 0, slot: 0 })
   })
 })

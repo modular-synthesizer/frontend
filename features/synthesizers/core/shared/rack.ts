@@ -59,9 +59,3 @@ export const firstFreeSlot: FirstFreeSlotFct = (obstacles, slots) => {
   while(!hasRoom({ placement: { rack: 0, slot }, slots, id: toObjectId("") }, obstacles)) slot ++;
   return slot;
 }
-
-export type FirstFreePlacementFct = (obstacles: Footprint[], slots: number) => Placement
-
-export const firstFreePlacement: FirstFreePlacementFct = (obstacles, slots) => {
-  return { slot: firstFreeSlot(obstacles, slots), rack: 0 }
-}
