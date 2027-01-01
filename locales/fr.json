@@ -162,6 +162,10 @@
       }
     },
     "creator": {
+      "errors": {
+        "addition": "Ce module n'a pas pu être ajouté.",
+        "catalog": "Impossible de charger les modules. Fermez puis rouvrez cette fenêtre pour réessayer."
+      },
       "title": "Ajout de module"
     },
     "filters": {

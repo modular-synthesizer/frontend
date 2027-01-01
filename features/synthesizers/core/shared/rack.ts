@@ -1,5 +1,4 @@
 import type { Diff } from "../../../shared/types/diff.type";
-import { toObjectId } from "../../../shared/data/ObjectId.type";
 import type { Position } from "../../../viewports/core/data/Position.type"
 import type { Footprint } from "../data/Footprint.type";
 import type { Placement } from "../data/Placement.type";
@@ -51,11 +50,3 @@ export type HasRoomFct = (module: Footprint, modules: Footprint[]) => boolean
  */
 export const hasRoom: HasRoomFct = (module, modules) =>
   !modules.some(other => overlaps(module, other))
-
-export type FirstFreeSlotFct = (obstacles: Footprint[], slots: number) => number
-
-export const firstFreeSlot: FirstFreeSlotFct = (obstacles, slots) => {
-  let slot = 0;
-  while(!hasRoom({ placement: { rack: 0, slot }, slots, id: toObjectId("") }, obstacles)) slot ++;
-  return slot;
-}
