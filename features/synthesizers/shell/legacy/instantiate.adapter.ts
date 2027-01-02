@@ -5,8 +5,7 @@ import { moduleBox } from "../../core/shared/layout"
 import { clampValue } from "../../core/shared/parameter"
 import type { VoiceAudio, VoiceNodes, Warn } from "../audio/voice.audio"
 import type { ApiModule } from "../dto/ApiModule.dto"
-
-export type InstantiationFailure = "module.failed"
+import type { InstantiationFailure } from "../../core/data/ModuleAddition.type"
 
 export type InstantiateModuleFct = (module: ApiModule) => Promise<Result<AudioModule, InstantiationFailure>>
 

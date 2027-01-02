@@ -1,7 +1,7 @@
 <template>
   <v-btn-group divided class="position-absolute menu-btn-group" color="deep-purple darken-2" rounded="pill">
     <sp-button-with-tooltip label="common.back" icon="chevron-left" to="/synthesizers" />
-    <module-creator :synthesizer="synthesizer" :modules @selected="(m: ModulePayload) => emit('created', m)" />
+    <module-creator v-if="editable" :add="add" />
     <sp-button-with-tooltip @click="useLinksDisplay().toggle()" :icon="linksIcon" :label="`synthesizers.cables.${cablesLabel}`" />
     <sp-button-with-tooltip label="synthesizers.center" icon="compass-outline" @click="emit('recenter')" />
   </v-btn-group>
@@ -9,16 +9,12 @@
 
 <script lang="ts" setup>
 import { useLinksDisplay } from '~/composables/links/useLinksDisplay';
-import type { AudioModule, ModulePayload } from '~/types/modules/AudioModule';
-import type { Synthesizer } from '~/types/synthesizers/Synthesizer';
+import type { CatalogEntry } from '~/features/synthesizers/core/data/Catalog.type';
+import type { AdditionOutcome } from '~/features/synthesizers/core/data/ModuleAddition.type';
 
-const { synthesizer } = defineProps({
-  synthesizer: { type: Object as PropType<Synthesizer>, required: true },
-  modules: { type: Array<AudioModule>, default: [] }
-});
+defineProps<{ add: (entry: CatalogEntry) => Promise<AdditionOutcome>, editable: boolean }>();
 
 type EmitType = {
-  created: [ ModulePayload ],
   recenter: [ ]
 }
 const emit = defineEmits<EmitType>();

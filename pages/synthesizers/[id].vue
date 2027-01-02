@@ -43,14 +43,13 @@
         <cable-creation v-if="cableDrag.step !== 'idle'" />
       </sp-stage-svg-layer>
     </sp-stage>
-    <synthesizer-menu v-if="synthesizer.id" :synthesizer="synthesizer" :modules="modules" @created="createModule" @recenter="resetSynthesizer(synthesizer)" />
+    <synthesizer-menu v-if="synthesizer.id" :add="addModule" :editable="editable" @recenter="resetSynthesizer(synthesizer)" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { RACK_HEIGHT, SLOT_SIZE } from "../../features/synthesizers/core/shared/Constants"
-import type { AudioModule, ModulePayload, Synthesizer } from '~/types/Index';
-import { appendModule } from '~/utils/functions/modules';
+import type { AudioModule, Synthesizer } from '~/types/Index';
 import { deleteModule } from '~/utils/functions/modules';
 import { translate } from "~/utils/functions/svg"
 import { useI18n } from 'vue-i18n';
@@ -72,6 +71,10 @@ import { INITIAL_LOADING } from '~/features/synthesizers/shared/Loading';
 import type { ListStatus } from "~/features/synthesizers/core/data/ListStatus.type";
 import type { LoadingState } from "~/features/synthesizers/core/data/Loading.type";
 import { openModulesSession } from "~/features/synthesizers/shell/legacy/modulesSession.instance";
+import { addModule as addModuleAdapter } from "~/features/synthesizers/shell/legacy/addModule.adapter";
+import type { CatalogEntry } from "~/features/synthesizers/core/data/Catalog.type";
+import { canEdit } from "~/features/synthesizers/core/shared/membership";
+import type { AdditionOutcome } from "~/features/synthesizers/core/data/ModuleAddition.type";
 
 async function onDeleted(module: AudioModule) {
   await cablesAdapter.unplugModule(module)
@@ -129,8 +132,10 @@ loadSynthesizerAdapter(toObjectId(id), target, modulesSession.instantiate, links
 
 provide(CABLES, cablesAdapter)
 
-async function createModule (payload: ModulePayload) {
-  await appendModule(modules, payload, modulesSession.instantiate);
+const editable = computed(() => canEdit(synthesizer.value.members, useSession().username))
+
+function addModule(entry: CatalogEntry): Promise<AdditionOutcome> {
+  return addModuleAdapter(toObjectId(id), entry, modules, modulesSession.instantiate)
 }
 
 const initialized: Ref<boolean> = ref(false);

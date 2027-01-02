@@ -2,8 +2,9 @@ import { describe, expect, it, vi } from "vitest"
 import type { AudioModule } from "~/types/Index"
 import { ko, ok, type Result } from "../../../../shared/results/result"
 import type { ApiModule } from "../../dto/ApiModule.dto"
-import type { InstantiateModuleFct, InstantiationFailure } from "../instantiate.adapter"
+import type { InstantiateModuleFct } from "../instantiate.adapter"
 import { makeModulesSession } from "../modulesSession.adapter"
+import type { InstantiationFailure } from "../../../core/data/ModuleAddition.type"
 
 const toApiModule = (id: string): ApiModule => ({
   id, type: "VCO", category: "sources", slot: 0, rack: 0, slots: 4, voices: 8,
@@ -48,7 +49,7 @@ describe("modulesSession", () => {
     expect(release.mock.calls[1]?.[0]).toBe(second)
   })
 
-  it("releases a module whose creation ends after the disposal, and fails", async () => {
+  it("releases a module whose creation ends after the disposal, and reports the disposal", async () => {
     const module = toAudioModule("module.a")
     let finish: (result: Result<AudioModule, InstantiationFailure>) => void = () => {}
     const { instantiate, dispose, release } = setup(() => new Promise(resolve => { finish = resolve }))
@@ -56,9 +57,19 @@ describe("modulesSession", () => {
     dispose()
     expect(release).not.toHaveBeenCalled()
     finish(ok(module))
-    expect((await pending).error()).toBe("module.failed")
+    expect((await pending).error()).toBe("session.disposed")
     expect(release).toHaveBeenCalledTimes(1)
     expect(release.mock.calls[0]?.[0]).toBe(module)
+  })
+
+  it("keeps the failure of a module whose creation fails after the disposal", async () => {
+    let finish: (result: Result<AudioModule, InstantiationFailure>) => void = () => {}
+    const { instantiate, dispose, release } = setup(() => new Promise(resolve => { finish = resolve }))
+    const pending = instantiate(details)
+    dispose()
+    finish(ko("module.failed"))
+    expect((await pending).error()).toBe("module.failed")
+    expect(release).not.toHaveBeenCalled()
   })
 
   it("releases nothing more when it is disposed twice", async () => {

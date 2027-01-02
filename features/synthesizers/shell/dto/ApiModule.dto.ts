@@ -101,6 +101,13 @@ const toModule: Parser<ApiModule> = candidate => {
   return [ { id, type, category, slot, rack, slots, voices, nodes, links, parameters, ports, controls } ]
 }
 
+export type ParseModuleFct = (candidate: unknown) => Result<ApiModule, HttpError>
+
+export const parseModule: ParseModuleFct = candidate => {
+  const parsed = toModule(candidate)
+  return parsed[0] ? ok(parsed[0]) : ko(INVALID_PAYLOAD)
+}
+
 export const parseModules: ParseModulesFct = payload =>
   Array.isArray(payload)
     ? ok<ApiModule[], HttpError>(payload.flatMap(toModule))

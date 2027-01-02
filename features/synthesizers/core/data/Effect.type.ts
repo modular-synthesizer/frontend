@@ -8,4 +8,5 @@ export type SynthesizersEffect = Effect & (
   | { type: "synthesizers.scale.save", id: ObjectId, scale: number }
   | { type: "synthesizers.module.save", id: ObjectId, placement: Placement }
   | { type: "synthesizers.parameter.save", id: ObjectId, moduleId: ObjectId, value: number, t: number }
+  | { type: "synthesizers.module.delete", id: ObjectId }
 )
